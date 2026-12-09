@@ -85,8 +85,8 @@
   <p class="foot" id="foot"></p>
 </div>
 
-<script src="data.js"></script>
 <script>
+function startTracker() {
 (function () {
   var SHEET_CSV = 'https://docs.google.com/spreadsheets/d/1ZbFSFi7BgEX57UyRQGs683OmTdAyy8zFkplp_2gntoA/gviz/tq?tqx=out:csv&gid=0';
   var D = window.TRACKER_DATA || { accounts: {} };
@@ -242,6 +242,14 @@
   }
   load();
   setInterval(load, 5 * 60 * 1000);   // re-read the sheet every 5 minutes
+})();
+}
+// Always fetch the newest data.js (skip the browser cache).
+(function () {
+  var s = document.createElement('script');
+  s.src = 'data.js?t=' + Date.now();
+  s.onload = s.onerror = startTracker;
+  document.head.appendChild(s);
 })();
 </script>
 </body>
