@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="900">
+<title>Link Views Tracker</title>
+<style>
+  :root{--bg:#faf9f6;--panel:#fff;--fg:#1f1e1c;--muted:#6f6c66;--line:#e6e3dc;--tt:#111;--ig:#c13584;--yt:#e62117;--accent:#2f5bea;--bad:#b42318}
+  @media (prefers-color-scheme:dark){:root{--bg:#1a1918;--panel:#242321;--fg:#f1efe9;--muted:#a19d95;--line:#3a3835;--tt:#e9e9e9;--ig:#e05aa5;--yt:#ff4d42;--accent:#7d9bff;--bad:#ff7b6e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:1200px;margin:0 auto;padding:28px 20px 60px}
+  h1{font:400 32px/1.15 Georgia,"Times New Roman",serif;margin:0}
+  .sub{color:var(--muted);margin:6px 0 0}
+  .sub b{color:var(--fg);font-weight:600}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:24px 0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+  .tile .k{font-size:12px;color:var(--muted)}
+  .tile .v{font:400 28px/1.2 Georgia,serif;margin-top:4px;font-variant-numeric:tabular-nums}
+  .tile .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+  .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .tools input,.tools select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg)}
+  .tools input{flex:1;min-width:180px}
+  .tablewrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  th{font-size:12px;font-weight:600;color:var(--muted);text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th.grp{text-align:center;color:var(--fg);border-bottom:none;padding-bottom:0}
+  th.sort{cursor:pointer;user-select:none}
+  th.sort:hover{color:var(--fg)}
+  td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+  .num{text-align:right;white-space:nowrap}
+  .sep{border-left:1px solid var(--line)}
+  td.name{font-weight:600}
+  td a{color:inherit;text-decoration:none;border-bottom:1px dotted var(--muted);white-space:nowrap}
+  td a:hover{color:var(--accent);border-color:var(--accent)}
+  .none{color:var(--muted)}
+  .warn{color:var(--bad);font-size:12px}
+  .pend{color:var(--muted);font-style:italic}
+  .tot{font-weight:600}
+  .vids{display:block;font-size:11px;color:var(--muted)}
+  .bar{height:6px;border-radius:3px;background:var(--line);margin-top:4px;display:flex;overflow:hidden;min-width:80px}
+  .bar span{display:block;height:100%}
+  .legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:10px;flex-wrap:wrap}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+  .foot{color:var(--muted);font-size:12px;margin-top:18px}
+  .err{background:var(--panel);border:1px solid var(--bad);color:var(--bad);padding:14px;border-radius:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Link Views Tracker</h1>
+  <p class="sub" id="sub">Loading…</p>
+
+  <div class="tiles" id="tiles"></div>
+
+  <div class="card">
+    <div class="tools">
+      <input id="q" type="search" placeholder="Search a name or @handle…" aria-label="Search">
+      <select id="sortSel" aria-label="Sort by">
+        <option value="total">Sort: total views</option>
+        <option value="tt">Sort: TikTok views</option>
+        <option value="ig">Sort: Instagram views</option>
+        <option value="yt">Sort: YouTube views</option>
+        <option value="name">Sort: name (A–Z)</option>
+      </select>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th></th><th></th><th class="grp sep" colspan="3">Links</th><th class="grp sep" colspan="4">Views</th><th></th></tr>
+          <tr>
+            <th>#</th><th class="sort" data-sort="name">Name</th>
+            <th class="sep">TikTok</th><th>Instagram</th><th>YouTube</th>
+            <th class="num sep sort" data-sort="tt">TikTok</th><th class="num sort" data-sort="ig">Instagram</th><th class="num sort" data-sort="yt">YouTube</th><th class="num sort" data-sort="total">Total</th>
+            <th>Split</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="legend"><span><i style="background:var(--tt)"></i>TikTok</span><span><i style="background:var(--ig)"></i>Instagram</span><span><i style="background:var(--yt)"></i>YouTube</span></div>
+  </div>
+
+  <p class="foot" id="foot"></p>
+</div>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  var D = window.TRACKER_DATA;
+  var sub = document.getElementById('sub');
+  if (!D || !Array.isArray(D.people)) {
+    sub.className = 'err';
+    sub.textContent = 'Could not load data.js. Keep index.html and data.js in the same folder.';
+    return;
+  }
+  var P = [['tt', 'tiktok', 'TikTok'], ['ig', 'instagram', 'Instagram'], ['yt', 'youtube', 'YouTube']];
+  var fmt = function (n) { return n == null ? '—' : Number(n).toLocaleString('en-US'); };
+  var short = function (n) {
+    if (n == null) return '—';
+    if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 1 : 2).replace(/\.?0+$/, '') + 'M';
+    if (n >= 1e4) return (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
+    return fmt(n);
+  };
+  var handle = function (u) {
+    try {
+      var p = new URL(u).pathname.split('/').filter(Boolean);
+      if (!p.length) return u;
+      var s = p[0].charAt(0) === '@' ? p[0] : ((p[0] === 'channel' || p[0] === 'c' || p[0] === 'user') && p[1] ? p[1] : p[0]);
+      if (s.length > 22) s = s.slice(0, 20) + '…';
+      return s.charAt(0) === '@' ? s : '@' + s;
+    } catch (e) { return String(u).slice(0, 22); }
+  };
+  var safeUrl = function (u) { return /^https?:\/\//i.test(String(u || '')) ? u : null; };
+
+  var people = D.people.map(function (p) {
+    var r = { name: p.name || 'Unknown', raw: p, total: 0, tt: 0, ig: 0, yt: 0 };
+    P.forEach(function (x) {
+      var a = p[x[1]];
+      var v = a && a.status === 'ok' && a.views != null ? Number(a.views) : 0;
+      r[x[0]] = v; r.total += v;
+    });
+    return r;
+  });
+
+  // Tiles
+  var sum = function (k) { return people.reduce(function (s, r) { return s + r[k]; }, 0); };
+  var tiles = [
+    ['Total views', sum('total'), null],
+    ['TikTok views', sum('tt'), 'var(--tt)'],
+    ['Instagram views', sum('ig'), 'var(--ig)'],
+    ['YouTube views', sum('yt'), 'var(--yt)'],
+    ['People tracked', people.length, null]
+  ];
+  var tEl = document.getElementById('tiles');
+  tiles.forEach(function (t) {
+    var c = document.createElement('div'); c.className = 'card tile';
+    var k = document.createElement('div'); k.className = 'k';
+    if (t[2]) { var d = document.createElement('span'); d.className = 'dot'; d.style.background = t[2]; k.appendChild(d); }
+    k.appendChild(document.createTextNode(t[0]));
+    var v = document.createElement('div'); v.className = 'v'; v.textContent = t[0] === 'People tracked' ? fmt(t[1]) : short(t[1]); v.title = fmt(t[1]);
+    c.appendChild(k); c.appendChild(v); tEl.appendChild(c);
+  });
+
+  var top = people.slice().sort(function (a, b) { return b.total - a.total; })[0];
+  var when = new Date(D.updatedAt);
+  var whenTxt = isNaN(when) ? String(D.updatedAt || '') : when.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  sub.textContent = '';
+  var b1 = document.createElement('b'); b1.textContent = short(sum('total'));
+  var b2 = document.createElement('b'); b2.textContent = top ? top.name : '—';
+  sub.appendChild(b1); sub.appendChild(document.createTextNode(' views across ' + people.length + ' people. Top performer: '));
+  sub.appendChild(b2); sub.appendChild(document.createTextNode('. Updated ' + whenTxt + '.'));
+  document.getElementById('foot').textContent = 'Views are added up from each account’s public videos, Shorts and Reels. YouTube rounds large counts (e.g. “4M”), and only the latest 48 YouTube videos per channel are counted. This page refreshes itself every 15 minutes; data last updated ' + whenTxt + '.';
+
+  var sortKey = 'total';
+  var q = document.getElementById('q');
+  var sel = document.getElementById('sortSel');
+  var tb = document.getElementById('rows');
+
+  function cellLink(tr, a, first) {
+    var td = tr.insertCell(); if (first) td.className = 'sep';
+    var u = a && safeUrl(a.url);
+    if (!u) { td.textContent = '—'; td.classList.add('none'); return; }
+    var link = document.createElement('a'); link.href = u; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = handle(u);
+    td.appendChild(link);
+  }
+  function cellViews(tr, a, first) {
+    var td = tr.insertCell(); td.className = 'num' + (first ? ' sep' : '');
+    if (!a) { td.textContent = '—'; td.classList.add('none'); return; }
+    if (a.status === 'notfound') { var w = document.createElement('span'); w.className = 'warn'; w.textContent = 'not found'; td.appendChild(w); return; }
+    if (a.status !== 'ok' || a.views == null) { td.textContent = 'Pending'; td.classList.add('pend'); return; }
+    td.appendChild(document.createTextNode(fmt(a.views)));
+    var s = document.createElement('span'); s.className = 'vids';
+    s.textContent = a.videos == null ? '' : (a.videos + (a.videos === 1 ? ' video' : ' videos'));
+    td.appendChild(s);
+  }
+  function render() {
+    var term = q.value.trim().toLowerCase();
+    var list = people.filter(function (r) {
+      if (!term) return true;
+      if (r.name.toLowerCase().indexOf(term) >= 0) return true;
+      return P.some(function (x) { var a = r.raw[x[1]]; return a && a.url && handle(a.url).toLowerCase().indexOf(term) >= 0; });
+    }).sort(function (a, b) {
+      if (sortKey === 'name') return a.name.localeCompare(b.name);
+      return b[sortKey] - a[sortKey] || a.name.localeCompare(b.name);
+    });
+    tb.textContent = '';
+    if (!list.length) { var td0 = tb.insertRow().insertCell(); td0.colSpan = 10; td0.className = 'none'; td0.textContent = 'No one matches that search.'; return; }
+    list.forEach(function (r, i) {
+      var tr = tb.insertRow();
+      tr.insertCell().textContent = String(i + 1);
+      var n = tr.insertCell(); n.className = 'name'; n.textContent = r.name;
+      P.forEach(function (x, j) { cellLink(tr, r.raw[x[1]], j === 0); });
+      P.forEach(function (x, j) { cellViews(tr, r.raw[x[1]], j === 0); });
+      var t = tr.insertCell(); t.className = 'num tot'; t.textContent = fmt(r.total);
+      var bc = tr.insertCell(); var bar = document.createElement('div'); bar.className = 'bar';
+      if (r.total > 0) P.forEach(function (x) {
+        if (!r[x[0]]) return;
+        var s = document.createElement('span'); s.style.width = (100 * r[x[0]] / r.total) + '%'; s.style.background = 'var(--' + x[0] + ')';
+        s.title = x[2] + ': ' + fmt(r[x[0]]) + ' (' + Math.round(100 * r[x[0]] / r.total) + '%)';
+        bar.appendChild(s);
+      });
+      bc.appendChild(bar);
+    });
+  }
+  q.addEventListener('input', render);
+  sel.addEventListener('change', function () { sortKey = sel.value; render(); });
+  Array.prototype.forEach.call(document.querySelectorAll('th.sort'), function (th) {
+    th.addEventListener('click', function () { sortKey = th.getAttribute('data-sort'); sel.value = sortKey; render(); });
+  });
+  render();
+})();
+</script>
+</body>
+</html>
