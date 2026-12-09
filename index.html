@@ -50,7 +50,7 @@
 <body>
 <div class="wrap">
   <h1>Link Views Tracker</h1>
-  <p class="sub" id="sub">Loading…</p>
+  <p class="sub" id="sub">Loading the list from the sheet…</p>
 
   <div class="tiles" id="tiles"></div>
 
@@ -88,13 +88,10 @@
 <script src="data.js"></script>
 <script>
 (function () {
-  var D = window.TRACKER_DATA;
+  var SHEET_CSV = 'https://docs.google.com/spreadsheets/d/1ZbFSFi7BgEX57UyRQGs683OmTdAyy8zFkplp_2gntoA/gviz/tq?tqx=out:csv&gid=0';
+  var D = window.TRACKER_DATA || { accounts: {} };
+  var A = D.accounts || {};
   var sub = document.getElementById('sub');
-  if (!D || !Array.isArray(D.people)) {
-    sub.className = 'err';
-    sub.textContent = 'Could not load data.js. Keep index.html and data.js in the same folder.';
-    return;
-  }
   var P = [['tt', 'tiktok', 'TikTok'], ['ig', 'instagram', 'Instagram'], ['yt', 'youtube', 'YouTube']];
   var fmt = function (n) { return n == null ? '—' : Number(n).toLocaleString('en-US'); };
   var short = function (n) {
@@ -103,113 +100,148 @@
     if (n >= 1e4) return (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
     return fmt(n);
   };
-  var handle = function (u) {
-    try {
-      var p = new URL(u).pathname.split('/').filter(Boolean);
-      if (!p.length) return u;
-      var s = p[0].charAt(0) === '@' ? p[0] : ((p[0] === 'channel' || p[0] === 'c' || p[0] === 'user') && p[1] ? p[1] : p[0]);
-      if (s.length > 22) s = s.slice(0, 20) + '…';
-      return s.charAt(0) === '@' ? s : '@' + s;
-    } catch (e) { return String(u).slice(0, 22); }
-  };
-  var safeUrl = function (u) { return /^https?:\/\//i.test(String(u || '')) ? u : null; };
 
-  var people = D.people.map(function (p) {
-    var r = { name: p.name || 'Unknown', raw: p, total: 0, tt: 0, ig: 0, yt: 0 };
-    P.forEach(function (x) {
-      var a = p[x[1]];
-      var v = a && a.status === 'ok' && a.views != null ? Number(a.views) : 0;
-      r[x[0]] = v; r.total += v;
-    });
-    return r;
-  });
-
-  // Tiles
-  var sum = function (k) { return people.reduce(function (s, r) { return s + r[k]; }, 0); };
-  var tiles = [
-    ['Total views', sum('total'), null],
-    ['TikTok views', sum('tt'), 'var(--tt)'],
-    ['Instagram views', sum('ig'), 'var(--ig)'],
-    ['YouTube views', sum('yt'), 'var(--yt)'],
-    ['People tracked', people.length, null]
-  ];
-  var tEl = document.getElementById('tiles');
-  tiles.forEach(function (t) {
-    var c = document.createElement('div'); c.className = 'card tile';
-    var k = document.createElement('div'); k.className = 'k';
-    if (t[2]) { var d = document.createElement('span'); d.className = 'dot'; d.style.background = t[2]; k.appendChild(d); }
-    k.appendChild(document.createTextNode(t[0]));
-    var v = document.createElement('div'); v.className = 'v'; v.textContent = t[0] === 'People tracked' ? fmt(t[1]) : short(t[1]); v.title = fmt(t[1]);
-    c.appendChild(k); c.appendChild(v); tEl.appendChild(c);
-  });
-
-  var top = people.slice().sort(function (a, b) { return b.total - a.total; })[0];
-  var when = new Date(D.updatedAt);
-  var whenTxt = isNaN(when) ? String(D.updatedAt || '') : when.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
-  sub.textContent = '';
-  var b1 = document.createElement('b'); b1.textContent = short(sum('total'));
-  var b2 = document.createElement('b'); b2.textContent = top ? top.name : '—';
-  sub.appendChild(b1); sub.appendChild(document.createTextNode(' views across ' + people.length + ' people. Top performer: '));
-  sub.appendChild(b2); sub.appendChild(document.createTextNode('. Updated ' + whenTxt + '.'));
-  document.getElementById('foot').textContent = 'Views are added up from each account’s public videos, Shorts and Reels. YouTube rounds large counts (e.g. “4M”), and only the latest 48 YouTube videos per channel are counted. This page refreshes itself every 15 minutes; data last updated ' + whenTxt + '.';
-
-  var sortKey = 'total';
-  var q = document.getElementById('q');
-  var sel = document.getElementById('sortSel');
-  var tb = document.getElementById('rows');
-
-  function cellLink(tr, a, first) {
-    var td = tr.insertCell(); if (first) td.className = 'sep';
-    var u = a && safeUrl(a.url);
-    if (!u) { td.textContent = '—'; td.classList.add('none'); return; }
-    var link = document.createElement('a'); link.href = u; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = handle(u);
-    td.appendChild(link);
+  function parseCSV(t) {
+    var rows = [], row = [], cell = '', q = false;
+    for (var i = 0; i < t.length; i++) {
+      var c = t[i];
+      if (q) { if (c === '"') { if (t[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+      else if (c === '"') q = true;
+      else if (c === ',') { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += c;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    return rows;
   }
-  function cellViews(tr, a, first) {
-    var td = tr.insertCell(); td.className = 'num' + (first ? ' sep' : '');
-    if (!a) { td.textContent = '—'; td.classList.add('none'); return; }
-    if (a.status === 'notfound') { var w = document.createElement('span'); w.className = 'warn'; w.textContent = 'not found'; td.appendChild(w); return; }
-    if (a.status !== 'ok' || a.views == null) { td.textContent = 'Pending'; td.classList.add('pend'); return; }
-    td.appendChild(document.createTextNode(fmt(a.views)));
-    var s = document.createElement('span'); s.className = 'vids';
-    s.textContent = a.videos == null ? '' : (a.videos + (a.videos === 1 ? ' video' : ' videos'));
-    td.appendChild(s);
+  // Turn a sheet cell into a handle. Accepts "name", "@name" or a full profile link.
+  function toHandle(v, plat) {
+    v = String(v || '').trim();
+    if (!v) return null;
+    if (/^https?:\/\//i.test(v)) {
+      try {
+        var p = new URL(v).pathname.split('/').filter(Boolean);
+        if (!p.length) return null;
+        if (plat === 'youtube' && (p[0] === 'channel' || p[0] === 'c' || p[0] === 'user') && p[1]) return { handle: p[1], url: v };
+        return { handle: p[0].replace(/^@/, ''), url: v };
+      } catch (e) { return null; }
+    }
+    v = v.replace(/^@/, '');
+    if (/\s/.test(v)) return { note: v };   // e.g. "Zhel's group" — not a handle
+    var url = plat === 'tiktok' ? 'https://www.tiktok.com/@' + v : plat === 'instagram' ? 'https://www.instagram.com/' + v + '/' : 'https://www.youtube.com/@' + v;
+    return { handle: v, url: url };
   }
-  function render() {
-    var term = q.value.trim().toLowerCase();
-    var list = people.filter(function (r) {
-      if (!term) return true;
-      if (r.name.toLowerCase().indexOf(term) >= 0) return true;
-      return P.some(function (x) { var a = r.raw[x[1]]; return a && a.url && handle(a.url).toLowerCase().indexOf(term) >= 0; });
-    }).sort(function (a, b) {
-      if (sortKey === 'name') return a.name.localeCompare(b.name);
-      return b[sortKey] - a[sortKey] || a.name.localeCompare(b.name);
-    });
-    tb.textContent = '';
-    if (!list.length) { var td0 = tb.insertRow().insertCell(); td0.colSpan = 10; td0.className = 'none'; td0.textContent = 'No one matches that search.'; return; }
-    list.forEach(function (r, i) {
-      var tr = tb.insertRow();
-      tr.insertCell().textContent = String(i + 1);
-      var n = tr.insertCell(); n.className = 'name'; n.textContent = r.name;
-      P.forEach(function (x, j) { cellLink(tr, r.raw[x[1]], j === 0); });
-      P.forEach(function (x, j) { cellViews(tr, r.raw[x[1]], j === 0); });
-      var t = tr.insertCell(); t.className = 'num tot'; t.textContent = fmt(r.total);
-      var bc = tr.insertCell(); var bar = document.createElement('div'); bar.className = 'bar';
-      if (r.total > 0) P.forEach(function (x) {
-        if (!r[x[0]]) return;
-        var s = document.createElement('span'); s.style.width = (100 * r[x[0]] / r.total) + '%'; s.style.background = 'var(--' + x[0] + ')';
-        s.title = x[2] + ': ' + fmt(r[x[0]]) + ' (' + Math.round(100 * r[x[0]] / r.total) + '%)';
-        bar.appendChild(s);
+
+  function build(rows) {
+    var hdr = rows[0].map(function (h) { return String(h).trim().toLowerCase(); });
+    var col = function (names) { for (var i = 0; i < hdr.length; i++) if (names.indexOf(hdr[i]) >= 0) return i; return -1; };
+    var cName = col(['cc', 'name', 'creator', 'person']);
+    if (cName < 0) cName = 0;
+    var cols = { tiktok: col(['tiktok', 'tik tok', 'tt']), instagram: col(['instagram', 'ig', 'insta']), youtube: col(['youtube', 'yt']) };
+    var people = [];
+    rows.slice(1).forEach(function (r) {
+      var name = String(r[cName] || '').trim();
+      if (!name) return;
+      var p = { name: name, total: 0, tt: 0, ig: 0, yt: 0, acc: {} };
+      P.forEach(function (x) {
+        var ci = cols[x[1]];
+        var h = ci >= 0 ? toHandle(r[ci], x[1]) : null;
+        if (!h) { p.acc[x[1]] = null; return; }
+        if (h.note) { p.acc[x[1]] = { note: h.note }; return; }
+        var s = A[x[1] + ':' + h.handle.toLowerCase()];
+        var a = { handle: h.handle, url: h.url, status: s ? s.status : 'pending', views: s ? s.views : null, videos: s ? s.videos : null };
+        p.acc[x[1]] = a;
+        var v = a.status === 'ok' && a.views != null ? Number(a.views) : 0;
+        p[x[0]] = v; p.total += v;
       });
-      bc.appendChild(bar);
+      people.push(p);
     });
+    return people;
   }
-  q.addEventListener('input', render);
-  sel.addEventListener('change', function () { sortKey = sel.value; render(); });
-  Array.prototype.forEach.call(document.querySelectorAll('th.sort'), function (th) {
-    th.addEventListener('click', function () { sortKey = th.getAttribute('data-sort'); sel.value = sortKey; render(); });
-  });
-  render();
+
+  function render(people) {
+    var sum = function (k) { return people.reduce(function (s, r) { return s + r[k]; }, 0); };
+    var tEl = document.getElementById('tiles'); tEl.textContent = '';
+    [['Total views', sum('total'), null], ['TikTok views', sum('tt'), 'var(--tt)'], ['Instagram views', sum('ig'), 'var(--ig)'], ['YouTube views', sum('yt'), 'var(--yt)'], ['People tracked', people.length, null]].forEach(function (t) {
+      var c = document.createElement('div'); c.className = 'card tile';
+      var k = document.createElement('div'); k.className = 'k';
+      if (t[2]) { var d = document.createElement('span'); d.className = 'dot'; d.style.background = t[2]; k.appendChild(d); }
+      k.appendChild(document.createTextNode(t[0]));
+      var v = document.createElement('div'); v.className = 'v'; v.textContent = t[0] === 'People tracked' ? fmt(t[1]) : short(t[1]); v.title = fmt(t[1]);
+      c.appendChild(k); c.appendChild(v); tEl.appendChild(c);
+    });
+    var top = people.slice().sort(function (a, b) { return b.total - a.total; })[0];
+    var when = new Date(D.updatedAt);
+    var whenTxt = isNaN(when) ? '—' : when.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+    sub.className = 'sub'; sub.textContent = '';
+    var b1 = document.createElement('b'); b1.textContent = short(sum('total'));
+    var b2 = document.createElement('b'); b2.textContent = top ? top.name : '—';
+    sub.appendChild(b1); sub.appendChild(document.createTextNode(' views across ' + people.length + ' people. Top performer: '));
+    sub.appendChild(b2); sub.appendChild(document.createTextNode('. Views updated ' + whenTxt + '.'));
+    document.getElementById('foot').textContent = 'The list of people and handles comes live from the SMP Google Sheet; views are refreshed every hour from each account’s public videos, Shorts and Reels. New handles show “Pending” until the next hourly update. “Check handle” means the platform says that account doesn’t exist. YouTube rounds large counts and only the latest 48 YouTube videos per channel are counted.';
+
+    var sortKey = window.__sortKey || 'total';
+    var q = document.getElementById('q'), sel = document.getElementById('sortSel'), tb = document.getElementById('rows');
+    function cellLink(tr, a, first) {
+      var td = tr.insertCell(); if (first) td.className = 'sep';
+      if (!a) { td.textContent = '—'; td.classList.add('none'); return; }
+      if (a.note) { td.textContent = a.note; td.classList.add('none'); return; }
+      var link = document.createElement('a'); link.href = a.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+      link.textContent = '@' + (a.handle.length > 22 ? a.handle.slice(0, 20) + '…' : a.handle);
+      td.appendChild(link);
+    }
+    function cellViews(tr, a, first) {
+      var td = tr.insertCell(); td.className = 'num' + (first ? ' sep' : '');
+      if (!a || a.note) { td.textContent = '—'; td.classList.add('none'); return; }
+      if (a.status === 'notfound') { var w = document.createElement('span'); w.className = 'warn'; w.textContent = 'check handle'; td.appendChild(w); return; }
+      if (a.status !== 'ok' || a.views == null) { td.textContent = 'Pending'; td.classList.add('pend'); return; }
+      td.appendChild(document.createTextNode(fmt(a.views)));
+      var s = document.createElement('span'); s.className = 'vids';
+      s.textContent = a.videos == null ? '' : (a.videos + (a.videos === 1 ? ' video' : ' videos'));
+      td.appendChild(s);
+    }
+    function draw() {
+      var term = q.value.trim().toLowerCase();
+      var list = people.filter(function (r) {
+        if (!term) return true;
+        if (r.name.toLowerCase().indexOf(term) >= 0) return true;
+        return P.some(function (x) { var a = r.acc[x[1]]; return a && a.handle && a.handle.toLowerCase().indexOf(term.replace(/^@/, '')) >= 0; });
+      }).sort(function (a, b) { return sortKey === 'name' ? a.name.localeCompare(b.name) : (b[sortKey] - a[sortKey] || a.name.localeCompare(b.name)); });
+      tb.textContent = '';
+      if (!list.length) { var td0 = tb.insertRow().insertCell(); td0.colSpan = 10; td0.className = 'none'; td0.textContent = 'No one matches that search.'; return; }
+      list.forEach(function (r, i) {
+        var tr = tb.insertRow();
+        tr.insertCell().textContent = String(i + 1);
+        var n = tr.insertCell(); n.className = 'name'; n.textContent = r.name;
+        P.forEach(function (x, j) { cellLink(tr, r.acc[x[1]], j === 0); });
+        P.forEach(function (x, j) { cellViews(tr, r.acc[x[1]], j === 0); });
+        var t = tr.insertCell(); t.className = 'num tot'; t.textContent = fmt(r.total);
+        var bc = tr.insertCell(); var bar = document.createElement('div'); bar.className = 'bar';
+        if (r.total > 0) P.forEach(function (x) {
+          if (!r[x[0]]) return;
+          var s = document.createElement('span'); s.style.width = (100 * r[x[0]] / r.total) + '%'; s.style.background = 'var(--' + x[0] + ')';
+          s.title = x[2] + ': ' + fmt(r[x[0]]) + ' (' + Math.round(100 * r[x[0]] / r.total) + '%)';
+          bar.appendChild(s);
+        });
+        bc.appendChild(bar);
+      });
+    }
+    q.oninput = draw;
+    sel.value = sortKey;
+    sel.onchange = function () { sortKey = window.__sortKey = sel.value; draw(); };
+    Array.prototype.forEach.call(document.querySelectorAll('th.sort'), function (th) {
+      th.onclick = function () { sortKey = window.__sortKey = th.getAttribute('data-sort'); sel.value = sortKey; draw(); };
+    });
+    draw();
+  }
+
+  function load() {
+    fetch(SHEET_CSV + '&t=' + Date.now()).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(function (t) { var rows = parseCSV(t).filter(function (r) { return r.some(function (c) { return String(c).trim(); }); }); if (rows.length < 2) throw new Error('empty sheet'); render(build(rows)); })
+      .catch(function (e) { sub.className = 'err'; sub.textContent = 'Couldn’t read the Google Sheet (' + e.message + '). Make sure it’s shared as “Anyone with the link can view”.'; });
+  }
+  load();
+  setInterval(load, 5 * 60 * 1000);   // re-read the sheet every 5 minutes
 })();
 </script>
 </body>
