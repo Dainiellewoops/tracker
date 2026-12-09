@@ -24,6 +24,10 @@
   .tools input{flex:1;min-width:180px}
   .refresh{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;white-space:nowrap}
   .refresh:disabled{opacity:.6;cursor:default}
+  td.broken{background:rgba(220,38,38,.12);}
+  td.broken a{color:var(--bad);border-bottom-color:var(--bad);text-decoration:line-through}
+  .brokenlbl{display:block;font-size:11px;font-weight:600;color:var(--bad);margin-top:2px;white-space:nowrap}
+  tr.hasbroken td.name{box-shadow:inset 3px 0 0 var(--bad)}
   .refnote{font-size:12px;color:var(--muted);white-space:nowrap}
   .tablewrap{overflow-x:auto}
   table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
@@ -180,12 +184,13 @@ function startTracker() {
   function render(people) {
     var sum = function (k) { return people.reduce(function (s, r) { return s + r[k]; }, 0); };
     var tEl = document.getElementById('tiles'); tEl.textContent = '';
-    [['Total views', sum('total'), null], ['TikTok views', sum('tt'), 'var(--tt)'], ['Instagram views', sum('ig'), 'var(--ig)'], ['YouTube views', sum('yt'), 'var(--yt)'], ['People tracked', people.length, null], ['Accounts with a bio link', 'BIO', null]].forEach(function (t) {
+    [['Total views', sum('total'), null], ['TikTok views', sum('tt'), 'var(--tt)'], ['Instagram views', sum('ig'), 'var(--ig)'], ['YouTube views', sum('yt'), 'var(--yt)'], ['People tracked', people.length, null], ['Accounts with a bio link', 'BIO', null], ['Links not working', 'BROKEN', null]].forEach(function (t) {
       var c = document.createElement('div'); c.className = 'card tile';
       var k = document.createElement('div'); k.className = 'k';
       if (t[2]) { var d = document.createElement('span'); d.className = 'dot'; d.style.background = t[2]; k.appendChild(d); }
       k.appendChild(document.createTextNode(t[0]));
-      var v = document.createElement('div'); v.className = 'v'; if (t[1] === 'BIO') { var withL = 0, checked = 0; people.forEach(function (p) { P.forEach(function (x) { var a = p.acc[x[1]]; if (!a || a.note || a.status === 'notfound' || a.bioLink === undefined) return; checked++; if (a.bioLink) withL++; }); }); v.textContent = withL + ' / ' + checked; v.title = withL + ' of ' + checked + ' checked accounts have a link in their bio'; }
+      var v = document.createElement('div'); v.className = 'v'; if (t[1] === 'BROKEN') { var nb = 0; people.forEach(function (p) { P.forEach(function (x) { var a = p.acc[x[1]]; if (a && a.status === 'notfound') nb++; }); }); v.textContent = String(nb); if (nb) v.style.color = 'var(--bad)'; v.title = nb + ' account links in the sheet point to accounts that don\u2019t exist'; }
+      else if (t[1] === 'BIO') { var withL = 0, checked = 0; people.forEach(function (p) { P.forEach(function (x) { var a = p.acc[x[1]]; if (!a || a.note || a.status === 'notfound' || a.bioLink === undefined) return; checked++; if (a.bioLink) withL++; }); }); v.textContent = withL + ' / ' + checked; v.title = withL + ' of ' + checked + ' checked accounts have a link in their bio'; }
       else { v.textContent = t[0] === 'People tracked' ? fmt(t[1]) : short(t[1]); v.title = fmt(t[1]); }
       c.appendChild(k); c.appendChild(v); tEl.appendChild(c);
     });
@@ -197,7 +202,7 @@ function startTracker() {
     var b2 = document.createElement('b'); b2.textContent = top ? top.name : '—';
     sub.appendChild(b1); sub.appendChild(document.createTextNode(' views across ' + people.length + ' people. Top performer: '));
     sub.appendChild(b2); sub.appendChild(document.createTextNode('. Views updated ' + whenTxt + '.'));
-    document.getElementById('foot').textContent = 'The list of people and handles comes live from the SMP Google Sheet; views are refreshed every hour from each account’s public videos, Shorts and Reels. After editing the sheet, press Refresh to see it right away; new handles show “Pending” until the next hourly views update fills in their numbers. “Check handle” means the platform says that account doesn’t exist. Under each handle: \u2713 shows the link in that account\u2019s bio, \u2717 means there\u2019s no link in the bio, and \u201cshow bio\u201d opens the bio text. \uD83D\uDCCC under the views shows the views on each pinned video (click to open it); YouTube has no pinned videos. YouTube rounds large counts and only the latest 48 YouTube videos per channel are counted.';
+    document.getElementById('foot').textContent = 'The list of people and handles comes live from the SMP Google Sheet; views are refreshed every hour from each account’s public videos, Shorts and Reels. After editing the sheet, press Refresh to see it right away; new handles show “Pending” until the next hourly views update fills in their numbers. Links in red (\u26A0 link not working) mean the platform says that account doesn’t exist; fix the handle in the sheet. Under each handle: \u2713 shows the link in that account\u2019s bio, \u2717 means there\u2019s no link in the bio, and \u201cshow bio\u201d opens the bio text. \uD83D\uDCCC under the views shows the views on each pinned video (click to open it); YouTube has no pinned videos. YouTube rounds large counts and only the latest 48 YouTube videos per channel are counted.';
 
     var sortKey = window.__sortKey || 'total';
     var q = document.getElementById('q'), sel = document.getElementById('sortSel'), tb = document.getElementById('rows');
@@ -208,7 +213,13 @@ function startTracker() {
       var link = document.createElement('a'); link.href = a.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
       link.textContent = '@' + (a.handle.length > 22 ? a.handle.slice(0, 20) + '…' : a.handle);
       td.appendChild(link);
-      if (a.status === 'notfound') return;
+      if (a.status === 'notfound') {
+        td.classList.add('broken'); link.title = 'This link isn\u2019t working: the account wasn\u2019t found';
+        var bl0 = document.createElement('span'); bl0.className = 'brokenlbl'; bl0.textContent = '\u26A0 link not working';
+        td.appendChild(bl0);
+        tr.classList.add('hasbroken');
+        return;
+      }
       var b = document.createElement('span');
       if (typeof a.bioLink === 'string' && /^https?:\/\//i.test(a.bioLink)) {
         b.className = 'bio';
@@ -230,7 +241,7 @@ function startTracker() {
     function cellViews(tr, a, first) {
       var td = tr.insertCell(); td.className = 'num' + (first ? ' sep' : '');
       if (!a || a.note) { td.textContent = '—'; td.classList.add('none'); return; }
-      if (a.status === 'notfound') { var w = document.createElement('span'); w.className = 'warn'; w.textContent = 'check handle'; td.appendChild(w); return; }
+      if (a.status === 'notfound') { td.classList.add('broken'); var w = document.createElement('span'); w.className = 'warn'; w.textContent = 'not found'; td.appendChild(w); return; }
       if (a.status !== 'ok' || a.views == null) { td.textContent = 'Pending'; td.classList.add('pend'); return; }
       td.appendChild(document.createTextNode(fmt(a.views)));
       var s = document.createElement('span'); s.className = 'vids';
