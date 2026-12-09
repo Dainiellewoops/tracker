@@ -6,8 +6,8 @@
 <meta http-equiv="refresh" content="900">
 <title>Link Views Tracker</title>
 <style>
-  :root{--bg:#faf9f6;--panel:#fff;--fg:#1f1e1c;--muted:#6f6c66;--line:#e6e3dc;--tt:#111;--ig:#c13584;--yt:#e62117;--accent:#2f5bea;--bad:#b42318}
-  @media (prefers-color-scheme:dark){:root{--bg:#1a1918;--panel:#242321;--fg:#f1efe9;--muted:#a19d95;--line:#3a3835;--tt:#e9e9e9;--ig:#e05aa5;--yt:#ff4d42;--accent:#7d9bff;--bad:#ff7b6e}}
+  :root{--ok:#1a7f37;--bg:#faf9f6;--panel:#fff;--fg:#1f1e1c;--muted:#6f6c66;--line:#e6e3dc;--tt:#111;--ig:#c13584;--yt:#e62117;--accent:#2f5bea;--bad:#b42318}
+  @media (prefers-color-scheme:dark){:root{--ok:#4ac26b;--bg:#1a1918;--panel:#242321;--fg:#f1efe9;--muted:#a19d95;--line:#3a3835;--tt:#e9e9e9;--ig:#e05aa5;--yt:#ff4d42;--accent:#7d9bff;--bad:#ff7b6e}}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   .wrap{max-width:1200px;margin:0 auto;padding:28px 20px 60px}
@@ -38,6 +38,10 @@
   .warn{color:var(--bad);font-size:12px}
   .pend{color:var(--muted);font-style:italic}
   .tot{font-weight:600}
+  .bio{display:block;font-size:11px;margin-top:2px;white-space:nowrap}
+  td a.biolink{border-bottom:none;color:var(--ok)}
+  .bio.no{color:var(--bad)}
+  .bio.unk{color:var(--muted)}
   .vids{display:block;font-size:11px;color:var(--muted)}
   .bar{height:6px;border-radius:3px;background:var(--line);margin-top:4px;display:flex;overflow:hidden;min-width:80px}
   .bar span{display:block;height:100%}
@@ -149,7 +153,7 @@ function startTracker() {
         if (!h) { p.acc[x[1]] = null; return; }
         if (h.note) { p.acc[x[1]] = { note: h.note }; return; }
         var s = A[x[1] + ':' + h.handle.toLowerCase()];
-        var a = { handle: h.handle, url: h.url, status: s ? s.status : 'pending', views: s ? s.views : null, videos: s ? s.videos : null };
+        var a = { handle: h.handle, url: h.url, status: s ? s.status : 'pending', views: s ? s.views : null, videos: s ? s.videos : null, bioLink: s && Object.prototype.hasOwnProperty.call(s, 'bioLink') ? s.bioLink : undefined };
         p.acc[x[1]] = a;
         var v = a.status === 'ok' && a.views != null ? Number(a.views) : 0;
         p[x[0]] = v; p.total += v;
@@ -162,12 +166,13 @@ function startTracker() {
   function render(people) {
     var sum = function (k) { return people.reduce(function (s, r) { return s + r[k]; }, 0); };
     var tEl = document.getElementById('tiles'); tEl.textContent = '';
-    [['Total views', sum('total'), null], ['TikTok views', sum('tt'), 'var(--tt)'], ['Instagram views', sum('ig'), 'var(--ig)'], ['YouTube views', sum('yt'), 'var(--yt)'], ['People tracked', people.length, null]].forEach(function (t) {
+    [['Total views', sum('total'), null], ['TikTok views', sum('tt'), 'var(--tt)'], ['Instagram views', sum('ig'), 'var(--ig)'], ['YouTube views', sum('yt'), 'var(--yt)'], ['People tracked', people.length, null], ['Accounts with a bio link', 'BIO', null]].forEach(function (t) {
       var c = document.createElement('div'); c.className = 'card tile';
       var k = document.createElement('div'); k.className = 'k';
       if (t[2]) { var d = document.createElement('span'); d.className = 'dot'; d.style.background = t[2]; k.appendChild(d); }
       k.appendChild(document.createTextNode(t[0]));
-      var v = document.createElement('div'); v.className = 'v'; v.textContent = t[0] === 'People tracked' ? fmt(t[1]) : short(t[1]); v.title = fmt(t[1]);
+      var v = document.createElement('div'); v.className = 'v'; if (t[1] === 'BIO') { var withL = 0, checked = 0; people.forEach(function (p) { P.forEach(function (x) { var a = p.acc[x[1]]; if (!a || a.note || a.status === 'notfound' || a.bioLink === undefined) return; checked++; if (a.bioLink) withL++; }); }); v.textContent = withL + ' / ' + checked; v.title = withL + ' of ' + checked + ' checked accounts have a link in their bio'; }
+      else { v.textContent = t[0] === 'People tracked' ? fmt(t[1]) : short(t[1]); v.title = fmt(t[1]); }
       c.appendChild(k); c.appendChild(v); tEl.appendChild(c);
     });
     var top = people.slice().sort(function (a, b) { return b.total - a.total; })[0];
@@ -178,7 +183,7 @@ function startTracker() {
     var b2 = document.createElement('b'); b2.textContent = top ? top.name : '—';
     sub.appendChild(b1); sub.appendChild(document.createTextNode(' views across ' + people.length + ' people. Top performer: '));
     sub.appendChild(b2); sub.appendChild(document.createTextNode('. Views updated ' + whenTxt + '.'));
-    document.getElementById('foot').textContent = 'The list of people and handles comes live from the SMP Google Sheet; views are refreshed every hour from each account’s public videos, Shorts and Reels. New handles show “Pending” until the next hourly update. “Check handle” means the platform says that account doesn’t exist. YouTube rounds large counts and only the latest 48 YouTube videos per channel are counted.';
+    document.getElementById('foot').textContent = 'The list of people and handles comes live from the SMP Google Sheet; views are refreshed every hour from each account’s public videos, Shorts and Reels. New handles show “Pending” until the next hourly update. “Check handle” means the platform says that account doesn’t exist. Under each handle: \u2713 shows the link in that account\u2019s bio, \u2717 means there\u2019s no link in the bio. YouTube rounds large counts and only the latest 48 YouTube videos per channel are counted.';
 
     var sortKey = window.__sortKey || 'total';
     var q = document.getElementById('q'), sel = document.getElementById('sortSel'), tb = document.getElementById('rows');
@@ -189,6 +194,17 @@ function startTracker() {
       var link = document.createElement('a'); link.href = a.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
       link.textContent = '@' + (a.handle.length > 22 ? a.handle.slice(0, 20) + '…' : a.handle);
       td.appendChild(link);
+      if (a.status === 'notfound') return;
+      var b = document.createElement('span');
+      if (typeof a.bioLink === 'string' && /^https?:\/\//i.test(a.bioLink)) {
+        b.className = 'bio';
+        var bl = document.createElement('a'); bl.className = 'biolink'; bl.href = a.bioLink; bl.target = '_blank'; bl.rel = 'noopener noreferrer';
+        var shown = a.bioLink.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
+        bl.textContent = '\u2713 ' + (shown.length > 28 ? shown.slice(0, 26) + '\u2026' : shown); bl.title = 'Link in bio: ' + a.bioLink;
+        b.appendChild(bl);
+      } else if (a.bioLink === null) { b.className = 'bio no'; b.textContent = '\u2717 no bio link'; }
+      else { b.className = 'bio unk'; b.textContent = 'bio not checked yet'; }
+      td.appendChild(b);
     }
     function cellViews(tr, a, first) {
       var td = tr.insertCell(); td.className = 'num' + (first ? ' sep' : '');
