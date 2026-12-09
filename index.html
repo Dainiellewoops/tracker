@@ -22,6 +22,9 @@
   .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
   .tools input,.tools select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg)}
   .tools input{flex:1;min-width:180px}
+  .refresh{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;white-space:nowrap}
+  .refresh:disabled{opacity:.6;cursor:default}
+  .refnote{font-size:12px;color:var(--muted);white-space:nowrap}
   .tablewrap{overflow-x:auto}
   table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
   th{font-size:12px;font-weight:600;color:var(--muted);text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -70,6 +73,8 @@
   <div class="card">
     <div class="tools">
       <input id="q" type="search" placeholder="Search a name or @handle…" aria-label="Search">
+      <button class="refresh" id="refreshBtn" type="button" title="Re-read the SMP sheet and the latest view counts">↻ Refresh</button>
+      <span class="refnote" id="refNote"></span>
       <select id="sortSel" aria-label="Sort by">
         <option value="total">Sort: total views</option>
         <option value="tt">Sort: TikTok views</option>
@@ -192,7 +197,7 @@ function startTracker() {
     var b2 = document.createElement('b'); b2.textContent = top ? top.name : '—';
     sub.appendChild(b1); sub.appendChild(document.createTextNode(' views across ' + people.length + ' people. Top performer: '));
     sub.appendChild(b2); sub.appendChild(document.createTextNode('. Views updated ' + whenTxt + '.'));
-    document.getElementById('foot').textContent = 'The list of people and handles comes live from the SMP Google Sheet; views are refreshed every hour from each account’s public videos, Shorts and Reels. New handles show “Pending” until the next hourly update. “Check handle” means the platform says that account doesn’t exist. Under each handle: \u2713 shows the link in that account\u2019s bio, \u2717 means there\u2019s no link in the bio, and \u201cshow bio\u201d opens the bio text. \uD83D\uDCCC under the views shows the views on each pinned video (click to open it); YouTube has no pinned videos. YouTube rounds large counts and only the latest 48 YouTube videos per channel are counted.';
+    document.getElementById('foot').textContent = 'The list of people and handles comes live from the SMP Google Sheet; views are refreshed every hour from each account’s public videos, Shorts and Reels. After editing the sheet, press Refresh to see it right away; new handles show “Pending” until the next hourly views update fills in their numbers. “Check handle” means the platform says that account doesn’t exist. Under each handle: \u2713 shows the link in that account\u2019s bio, \u2717 means there\u2019s no link in the bio, and \u201cshow bio\u201d opens the bio text. \uD83D\uDCCC under the views shows the views on each pinned video (click to open it); YouTube has no pinned videos. YouTube rounds large counts and only the latest 48 YouTube videos per channel are counted.';
 
     var sortKey = window.__sortKey || 'total';
     var q = document.getElementById('q'), sel = document.getElementById('sortSel'), tb = document.getElementById('rows');
@@ -282,13 +287,31 @@ function startTracker() {
     draw();
   }
 
-  function load() {
+  function load(done) {
     fetch(SHEET_CSV + '&t=' + Date.now()).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
-      .then(function (t) { var rows = parseCSV(t).filter(function (r) { return r.some(function (c) { return String(c).trim(); }); }); if (rows.length < 2) throw new Error('empty sheet'); render(build(rows)); })
-      .catch(function (e) { sub.className = 'err'; sub.textContent = 'Couldn’t read the Google Sheet (' + e.message + '). Make sure it’s shared as “Anyone with the link can view”.'; });
+      .then(function (t) {
+        var rows = parseCSV(t).filter(function (r) { return r.some(function (c) { return String(c).trim(); }); });
+        if (rows.length < 2) throw new Error('empty sheet');
+        render(build(rows));
+        var note = document.getElementById('refNote');
+        if (note) note.textContent = 'Sheet read ' + new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+      })
+      .catch(function (e) { sub.className = 'err'; sub.textContent = 'Couldn\u2019t read the Google Sheet (' + e.message + '). Make sure it\u2019s shared as \u201cAnyone with the link can view\u201d.'; })
+      .then(function () { if (done) done(); });
   }
+  // Refresh button: fetch the newest data.js (view counts), then re-read the sheet.
+  var btn = document.getElementById('refreshBtn');
+  if (btn) btn.onclick = function () {
+    btn.disabled = true; btn.textContent = 'Refreshing\u2026';
+    var finish = function () { btn.disabled = false; btn.textContent = '\u21bb Refresh'; };
+    var s = document.createElement('script');
+    s.src = 'data.js?t=' + Date.now();
+    s.onload = function () { D = window.TRACKER_DATA || D; A = D.accounts || {}; load(finish); };
+    s.onerror = function () { load(finish); };
+    document.head.appendChild(s);
+  };
   load();
-  setInterval(load, 5 * 60 * 1000);   // re-read the sheet every 5 minutes
+  setInterval(function () { load(); }, 5 * 60 * 1000);   // re-read the sheet every 5 minutes
 })();
 }
 // Always fetch the newest data.js (skip the browser cache).
