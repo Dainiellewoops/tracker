@@ -42,6 +42,15 @@
   td a.biolink{border-bottom:none;color:var(--ok)}
   .bio.no{color:var(--bad)}
   .bio.unk{color:var(--muted)}
+  details.biotext{font-size:11px;margin-top:2px}
+  details.biotext summary{cursor:pointer;color:var(--accent);list-style:none;white-space:nowrap}
+  details.biotext summary::-webkit-details-marker{display:none}
+  details.biotext summary::before{content:'\25B8  '}
+  details.biotext[open] summary::before{content:'\25BE  '}
+  details.biotext div{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;margin-top:4px;max-width:240px;min-width:170px;color:var(--fg);line-height:1.4}
+  .pin{display:block;font-size:11px;margin-top:2px;white-space:nowrap}
+  td a.pinlink{border-bottom:none;color:var(--accent)}
+  .pin.none{color:var(--muted)}
   .vids{display:block;font-size:11px;color:var(--muted)}
   .bar{height:6px;border-radius:3px;background:var(--line);margin-top:4px;display:flex;overflow:hidden;min-width:80px}
   .bar span{display:block;height:100%}
@@ -153,7 +162,7 @@ function startTracker() {
         if (!h) { p.acc[x[1]] = null; return; }
         if (h.note) { p.acc[x[1]] = { note: h.note }; return; }
         var s = A[x[1] + ':' + h.handle.toLowerCase()];
-        var a = { handle: h.handle, url: h.url, status: s ? s.status : 'pending', views: s ? s.views : null, videos: s ? s.videos : null, bioLink: s && Object.prototype.hasOwnProperty.call(s, 'bioLink') ? s.bioLink : undefined };
+        var a = { handle: h.handle, url: h.url, status: s ? s.status : 'pending', views: s ? s.views : null, videos: s ? s.videos : null, bioLink: s && Object.prototype.hasOwnProperty.call(s, 'bioLink') ? s.bioLink : undefined, bio: s && typeof s.bio === 'string' ? s.bio : undefined, pinned: s && Array.isArray(s.pinned) ? s.pinned : undefined };
         p.acc[x[1]] = a;
         var v = a.status === 'ok' && a.views != null ? Number(a.views) : 0;
         p[x[0]] = v; p.total += v;
@@ -183,7 +192,7 @@ function startTracker() {
     var b2 = document.createElement('b'); b2.textContent = top ? top.name : '—';
     sub.appendChild(b1); sub.appendChild(document.createTextNode(' views across ' + people.length + ' people. Top performer: '));
     sub.appendChild(b2); sub.appendChild(document.createTextNode('. Views updated ' + whenTxt + '.'));
-    document.getElementById('foot').textContent = 'The list of people and handles comes live from the SMP Google Sheet; views are refreshed every hour from each account’s public videos, Shorts and Reels. New handles show “Pending” until the next hourly update. “Check handle” means the platform says that account doesn’t exist. Under each handle: \u2713 shows the link in that account\u2019s bio, \u2717 means there\u2019s no link in the bio. YouTube rounds large counts and only the latest 48 YouTube videos per channel are counted.';
+    document.getElementById('foot').textContent = 'The list of people and handles comes live from the SMP Google Sheet; views are refreshed every hour from each account’s public videos, Shorts and Reels. New handles show “Pending” until the next hourly update. “Check handle” means the platform says that account doesn’t exist. Under each handle: \u2713 shows the link in that account\u2019s bio, \u2717 means there\u2019s no link in the bio, and \u201cshow bio\u201d opens the bio text. \uD83D\uDCCC under the views shows the views on each pinned video (click to open it); YouTube has no pinned videos. YouTube rounds large counts and only the latest 48 YouTube videos per channel are counted.';
 
     var sortKey = window.__sortKey || 'total';
     var q = document.getElementById('q'), sel = document.getElementById('sortSel'), tb = document.getElementById('rows');
@@ -205,6 +214,13 @@ function startTracker() {
       } else if (a.bioLink === null) { b.className = 'bio no'; b.textContent = '\u2717 no bio link'; }
       else { b.className = 'bio unk'; b.textContent = 'bio not checked yet'; }
       td.appendChild(b);
+      if (typeof a.bio === 'string') {
+        var dt = document.createElement('details'); dt.className = 'biotext';
+        var sm = document.createElement('summary'); sm.textContent = a.bio ? 'show bio' : 'bio is empty';
+        dt.appendChild(sm);
+        if (a.bio) { var bx = document.createElement('div'); bx.textContent = a.bio; dt.appendChild(bx); }
+        td.appendChild(dt);
+      }
     }
     function cellViews(tr, a, first) {
       var td = tr.insertCell(); td.className = 'num' + (first ? ' sep' : '');
@@ -215,6 +231,21 @@ function startTracker() {
       var s = document.createElement('span'); s.className = 'vids';
       s.textContent = a.videos == null ? '' : (a.videos + (a.videos === 1 ? ' video' : ' videos'));
       td.appendChild(s);
+      if (a.pinned) {
+        var pn = document.createElement('span');
+        if (!a.pinned.length) { pn.className = 'pin none'; pn.textContent = 'no pinned video'; }
+        else {
+          pn.className = 'pin'; pn.appendChild(document.createTextNode('\uD83D\uDCCC '));
+          a.pinned.forEach(function (p, i) {
+            if (i) pn.appendChild(document.createTextNode(' \u00b7 '));
+            var pl = document.createElement('a'); pl.className = 'pinlink'; pl.target = '_blank'; pl.rel = 'noopener noreferrer';
+            if (/^https:\/\//i.test(String(p.url || ''))) pl.href = p.url;
+            pl.textContent = short(p.views); pl.title = 'Pinned video: ' + fmt(p.views) + ' views';
+            pn.appendChild(pl);
+          });
+        }
+        td.appendChild(pn);
+      }
     }
     function draw() {
       var term = q.value.trim().toLowerCase();
