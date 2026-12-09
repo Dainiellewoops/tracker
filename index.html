@@ -28,6 +28,9 @@
   td.broken a{color:var(--bad);border-bottom-color:var(--bad);text-decoration:line-through}
   .brokenlbl{display:block;font-size:11px;font-weight:600;color:var(--bad);margin-top:2px;white-space:nowrap}
   tr.hasbroken td.name{box-shadow:inset 3px 0 0 var(--bad)}
+  .period{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .period input[type=date]{font:inherit;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg)}
+  .nodates{color:var(--muted);font-style:italic;font-size:12px}
   .refnote{font-size:12px;color:var(--muted);white-space:nowrap}
   .tablewrap{overflow-x:auto}
   table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
@@ -79,6 +82,17 @@
       <input id="q" type="search" placeholder="Search a name or @handle…" aria-label="Search">
       <button class="refresh" id="refreshBtn" type="button" title="Re-read the SMP sheet and the latest view counts">↻ Refresh</button>
       <span class="refnote" id="refNote"></span>
+      <span class="period">
+        <select id="periodSel" aria-label="Date range">
+          <option value="all">All time</option>
+          <option value="month">This month</option>
+          <option value="7">Last 7 days</option>
+          <option value="30">Last 30 days</option>
+          <option value="custom">Pick dates…</option>
+        </select>
+        <input type="date" id="fromDate" aria-label="From date" hidden>
+        <input type="date" id="toDate" aria-label="To date" hidden>
+      </span>
       <select id="sortSel" aria-label="Sort by">
         <option value="total">Sort: total views</option>
         <option value="tt">Sort: TikTok views</option>
@@ -122,6 +136,23 @@ function startTracker() {
     if (n >= 1e4) return (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
     return fmt(n);
   };
+
+  // ---- Date range ----
+  var PERIOD = { key: 'all', from: null, to: null };
+  function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function setPeriod(key) {
+    var now = new Date(), from = null, to = ymd(now);
+    if (key === 'month') from = ymd(new Date(now.getFullYear(), now.getMonth(), 1));
+    else if (key === '7' || key === '30') { var d = new Date(now); d.setDate(d.getDate() - (Number(key) - 1)); from = ymd(d); }
+    else if (key === 'custom') { from = document.getElementById('fromDate').value || null; to = document.getElementById('toDate').value || to; }
+    PERIOD = { key: key, from: key === 'all' ? null : from, to: key === 'all' ? null : to };
+  }
+  function periodLabel() {
+    if (PERIOD.key === 'all') return 'all time';
+    var f = function (s) { if (!s) return '…'; var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); };
+    return 'videos posted ' + f(PERIOD.from) + ' \u2013 ' + f(PERIOD.to);
+  }
+  function inRange(day) { return (!PERIOD.from || day >= PERIOD.from) && (!PERIOD.to || day <= PERIOD.to); }
 
   function parseCSV(t) {
     var rows = [], row = [], cell = '', q = false;
@@ -171,9 +202,13 @@ function startTracker() {
         if (!h) { p.acc[x[1]] = null; return; }
         if (h.note) { p.acc[x[1]] = { note: h.note }; return; }
         var s = A[x[1] + ':' + h.handle.toLowerCase()];
-        var a = { handle: h.handle, url: h.url, status: s ? s.status : 'pending', views: s ? s.views : null, videos: s ? s.videos : null, bioLink: s && Object.prototype.hasOwnProperty.call(s, 'bioLink') ? s.bioLink : undefined, bio: s && typeof s.bio === 'string' ? s.bio : undefined, pinned: s && Array.isArray(s.pinned) ? s.pinned : undefined };
+        var a = { handle: h.handle, url: h.url, status: s ? s.status : 'pending', views: s ? s.views : null, videos: s ? s.videos : null, bioLink: s && Object.prototype.hasOwnProperty.call(s, 'bioLink') ? s.bioLink : undefined, bio: s && typeof s.bio === 'string' ? s.bio : undefined, pinned: s && Array.isArray(s.pinned) ? s.pinned : undefined, days: s && s.days && typeof s.days === 'object' ? s.days : undefined, daysFrom: s ? s.daysFrom : undefined };
+        if (PERIOD.key !== 'all' && a.status === 'ok') {
+          if (a.days) { var sv = 0, sc = 0; Object.keys(a.days).forEach(function (dd) { if (inRange(dd)) { sv += Number(a.days[dd][0]) || 0; sc += Number(a.days[dd][1]) || 0; } }); a.views = sv; a.videos = sc; a.partial = !!(a.daysFrom && PERIOD.from && PERIOD.from < a.daysFrom); }
+          else { a.noDates = true; a.views = null; }
+        }
         p.acc[x[1]] = a;
-        var v = a.status === 'ok' && a.views != null ? Number(a.views) : 0;
+        var v = a.status === 'ok' && a.views != null ? Number(a.views) : 0;  // period-adjusted above
         p[x[0]] = v; p.total += v;
       });
       people.push(p);
@@ -200,9 +235,9 @@ function startTracker() {
     sub.className = 'sub'; sub.textContent = '';
     var b1 = document.createElement('b'); b1.textContent = short(sum('total'));
     var b2 = document.createElement('b'); b2.textContent = top ? top.name : '—';
-    sub.appendChild(b1); sub.appendChild(document.createTextNode(' views across ' + people.length + ' people. Top performer: '));
+    sub.appendChild(b1); sub.appendChild(document.createTextNode(' views (' + periodLabel() + ') across ' + people.length + ' people. Top performer: '));
     sub.appendChild(b2); sub.appendChild(document.createTextNode('. Views updated ' + whenTxt + '.'));
-    document.getElementById('foot').textContent = 'The list of people and handles comes live from the SMP Google Sheet; views are refreshed every hour from each account’s public videos, Shorts and Reels. After editing the sheet, press Refresh to see it right away; new handles show “Pending” until the next hourly views update fills in their numbers. Links in red (\u26A0 link not working) mean the platform says that account doesn’t exist; fix the handle in the sheet. Under each handle: \u2713 shows the link in that account\u2019s bio, \u2717 means there\u2019s no link in the bio, and \u201cshow bio\u201d opens the bio text. \uD83D\uDCCC under the views shows the views on each pinned video (click to open it); YouTube has no pinned videos. YouTube rounds large counts and only the latest 48 YouTube videos per channel are counted.';
+    document.getElementById('foot').textContent = 'The list of people and handles comes live from the SMP Google Sheet; views are refreshed every hour from each account’s public videos, Shorts and Reels. After editing the sheet, press Refresh to see it right away; new handles show “Pending” until the next hourly views update fills in their numbers. Links in red (\u26A0 link not working) mean the platform says that account doesn’t exist; fix the handle in the sheet. Under each handle: \u2713 shows the link in that account\u2019s bio, \u2717 means there\u2019s no link in the bio, and \u201cshow bio\u201d opens the bio text. \uD83D\uDCCC under the views shows the views on each pinned video (click to open it); YouTube has no pinned videos. Pick a date range to count only videos posted in those dates (with all the views they\u2019ve earned so far); \u201cno dates yet\u201d means posting dates for that account haven\u2019t been collected yet. YouTube rounds large counts and only the latest 48 YouTube videos per channel are counted.';
 
     var sortKey = window.__sortKey || 'total';
     var q = document.getElementById('q'), sel = document.getElementById('sortSel'), tb = document.getElementById('rows');
@@ -242,11 +277,13 @@ function startTracker() {
       var td = tr.insertCell(); td.className = 'num' + (first ? ' sep' : '');
       if (!a || a.note) { td.textContent = '—'; td.classList.add('none'); return; }
       if (a.status === 'notfound') { td.classList.add('broken'); var w = document.createElement('span'); w.className = 'warn'; w.textContent = 'not found'; td.appendChild(w); return; }
+      if (a.noDates) { var nd = document.createElement('span'); nd.className = 'nodates'; nd.textContent = 'no dates yet'; nd.title = 'Posting dates for this account haven\u2019t been collected yet'; td.appendChild(nd); return; }
       if (a.status !== 'ok' || a.views == null) { td.textContent = 'Pending'; td.classList.add('pend'); return; }
       td.appendChild(document.createTextNode(fmt(a.views)));
       var s = document.createElement('span'); s.className = 'vids';
       s.textContent = a.videos == null ? '' : (a.videos + (a.videos === 1 ? ' video' : ' videos'));
       td.appendChild(s);
+      if (a.partial) { var pa = document.createElement('span'); pa.className = 'vids'; pa.textContent = 'dates from ' + a.daysFrom + ' on'; td.appendChild(pa); }
       if (a.pinned) {
         var pn = document.createElement('span');
         if (!a.pinned.length) { pn.className = 'pin none'; pn.textContent = 'no pinned video'; }
@@ -303,6 +340,7 @@ function startTracker() {
       .then(function (t) {
         var rows = parseCSV(t).filter(function (r) { return r.some(function (c) { return String(c).trim(); }); });
         if (rows.length < 2) throw new Error('empty sheet');
+        window.__rows = rows;
         render(build(rows));
         var note = document.getElementById('refNote');
         if (note) note.textContent = 'Sheet read ' + new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
@@ -310,6 +348,19 @@ function startTracker() {
       .catch(function (e) { sub.className = 'err'; sub.textContent = 'Couldn\u2019t read the Google Sheet (' + e.message + '). Make sure it\u2019s shared as \u201cAnyone with the link can view\u201d.'; })
       .then(function () { if (done) done(); });
   }
+  // Date range controls
+  (function () {
+    var ps = document.getElementById('periodSel'), fd = document.getElementById('fromDate'), td = document.getElementById('toDate');
+    function apply() {
+      var custom = ps.value === 'custom';
+      fd.hidden = td.hidden = !custom;
+      if (custom && !fd.value) { var n = new Date(); fd.value = ymd(new Date(n.getFullYear(), n.getMonth(), 1)); td.value = ymd(n); }
+      setPeriod(ps.value);
+      if (window.__rows) render(build(window.__rows));
+    }
+    ps.onchange = apply;
+    fd.onchange = td.onchange = function () { if ((!fd.value || fd.validity.valid) && (!td.value || td.validity.valid)) apply(); };
+  })();
   // Refresh button: fetch the newest data.js (view counts), then re-read the sheet.
   var btn = document.getElementById('refreshBtn');
   if (btn) btn.onclick = function () {
