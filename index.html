@@ -4,25 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="refresh" content="900">
-<title>Link Views Tracker</title>
+<title>GainzAlgo Creator Views Tracker</title>
 <style>
-  :root{--ok:#1a7f37;--bg:#faf9f6;--panel:#fff;--fg:#1f1e1c;--muted:#6f6c66;--line:#e6e3dc;--tt:#111;--ig:#c13584;--yt:#e62117;--accent:#2f5bea;--bad:#b42318}
-  @media (prefers-color-scheme:dark){:root{--ok:#4ac26b;--bg:#1a1918;--panel:#242321;--fg:#f1efe9;--muted:#a19d95;--line:#3a3835;--tt:#e9e9e9;--ig:#e05aa5;--yt:#ff4d42;--accent:#7d9bff;--bad:#ff7b6e}}
+  :root{--ok:#1fe08a;--bg:#050806;--panel:#0c120e;--panel2:#111a14;--fg:#e9f7ef;--muted:#7f9a8a;--line:#1c2a21;--tt:#f2f2f2;--ig:#ff4fa3;--yt:#ff3b30;--accent:#1fe08a;--accent2:#0fb86c;--bad:#ff4d5e;color-scheme:dark}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-  .wrap{max-width:1200px;margin:0 auto;padding:28px 20px 60px}
-  h1{font:400 32px/1.15 Georgia,"Times New Roman",serif;margin:0}
-  .sub{color:var(--muted);margin:6px 0 0}
-  .sub b{color:var(--fg);font-weight:600}
-  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:24px 0}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
-  .tile .k{font-size:12px;color:var(--muted)}
-  .tile .v{font:400 28px/1.2 Georgia,serif;margin-top:4px;font-variant-numeric:tabular-nums}
+  body{margin:0;background:radial-gradient(1200px 500px at 15% -10%,rgba(31,224,138,.16),transparent 60%),radial-gradient(900px 400px at 100% 0,rgba(31,224,138,.07),transparent 60%),var(--bg);background-attachment:fixed;color:var(--fg);font:15px/1.45 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+  .wrap{max-width:1240px;margin:0 auto;padding:22px 20px 60px}
+  .brand{display:flex;align-items:center;gap:14px;padding:14px 18px;margin-bottom:18px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(90deg,rgba(31,224,138,.10),rgba(12,18,14,.6) 40%);box-shadow:0 0 0 1px rgba(31,224,138,.05),0 10px 40px -20px rgba(31,224,138,.45)}
+  .brand .logo{height:40px;width:auto;display:block}
+  .brand .mark{width:40px;height:40px;border-radius:10px;background:#000;border:1px solid rgba(31,224,138,.5);display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px rgba(31,224,138,.35)}
+  .brand .titles{display:flex;flex-direction:column;line-height:1.15}
+  .brand .eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font:800 28px/1.1 "Inter",system-ui,sans-serif;margin:2px 0 0;letter-spacing:-.01em}
+  h1 .g{color:var(--accent);text-shadow:0 0 18px rgba(31,224,138,.45)}
+  .live{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);white-space:nowrap}
+  .live i{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  @media (prefers-reduced-motion:reduce){.live i{animation:none}}
+  .sub{color:var(--muted);margin:4px 0 0}
+  .sub b{color:var(--accent);font-weight:700}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:18px 0 22px}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:16px}
+  .tile{position:relative;overflow:hidden}
+  .tile::after{content:'';position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.7}
+  .tile .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .tile .v{font:800 30px/1.15 "Inter",system-ui,sans-serif;margin-top:6px;font-variant-numeric:tabular-nums;color:var(--fg)}
+  .tile:first-child .v{color:var(--accent);text-shadow:0 0 20px rgba(31,224,138,.4)}
   .tile .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
   .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
   .tools input,.tools select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg)}
   .tools input{flex:1;min-width:180px}
-  .refresh{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;white-space:nowrap}
+  .refresh{font:inherit;font-weight:700;padding:8px 16px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#03130a;cursor:pointer;white-space:nowrap;box-shadow:0 0 16px rgba(31,224,138,.35)}
+  .refresh:hover{background:#3cf09e}
+  .tools input:focus,.tools select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(31,224,138,.25)}
   .refresh:disabled{opacity:.6;cursor:default}
   td.broken{background:rgba(220,38,38,.12);}
   td.broken a{color:var(--bad);border-bottom-color:var(--bad);text-decoration:line-through}
@@ -34,8 +48,9 @@
   .refnote{font-size:12px;color:var(--muted);white-space:nowrap}
   .tablewrap{overflow-x:auto}
   table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-  th{font-size:12px;font-weight:600;color:var(--muted);text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
-  th.grp{text-align:center;color:var(--fg);border-bottom:none;padding-bottom:0}
+  th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--muted);text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th.grp{text-align:center;color:var(--accent);border-bottom:none;padding-bottom:0}
+  tbody tr:hover td{background:rgba(31,224,138,.04)}
   th.sort{cursor:pointer;user-select:none}
   th.sort:hover{color:var(--fg)}
   td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
@@ -47,7 +62,7 @@
   .none{color:var(--muted)}
   .warn{color:var(--bad);font-size:12px}
   .pend{color:var(--muted);font-style:italic}
-  .tot{font-weight:600}
+  .tot{font-weight:800;color:var(--accent)}
   .bio{display:block;font-size:11px;margin-top:2px;white-space:nowrap}
   td a.biolink{border-bottom:none;color:var(--ok)}
   .bio.no{color:var(--bad)}
@@ -62,7 +77,7 @@
   td a.pinlink{border-bottom:none;color:var(--accent)}
   .pin.none{color:var(--muted)}
   .vids{display:block;font-size:11px;color:var(--muted)}
-  .bar{height:6px;border-radius:3px;background:var(--line);margin-top:4px;display:flex;overflow:hidden;min-width:80px}
+  .bar{height:6px;border-radius:3px;background:#1a241e;margin-top:4px;display:flex;overflow:hidden;min-width:80px}
   .bar span{display:block;height:100%}
   .legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:10px;flex-wrap:wrap}
   .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
@@ -72,7 +87,15 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>Link Views Tracker</h1>
+  <header class="brand">
+    <img class="logo" src="logo.png" alt="GainzAlgo" onerror="this.remove();document.getElementById('mark').hidden=false">
+    <div class="mark" id="mark" hidden><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-5 4 4 8-9" fill="none" stroke="#1fe08a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 7h5v5" fill="none" stroke="#1fe08a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="titles">
+      <span class="eyebrow">GainzAlgo V2 Alpha · Creator campaign</span>
+      <h1>Creator <span class="g">Views</span> Tracker</h1>
+    </div>
+    <span class="live"><i></i>Live from the SMP sheet</span>
+  </header>
   <p class="sub" id="sub">Loading the list from the sheet…</p>
 
   <div class="tiles" id="tiles"></div>
