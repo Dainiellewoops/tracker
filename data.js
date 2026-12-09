@@ -1414,112 +1414,899 @@ window.TRACKER_DATA = {
    "videos": 4,
    "status": "ok",
    "bioLink": "https://gainzalgo.com/gainzalgo-v2",
-   "bio": "⚠️Not financial advice⚠️\nTrader since 2024✨\nTikTok: yuutradess\nIG: Yukiitradesss\nI use GainzAlgo V2 Alpha\nGet my indicator⤵️"
+   "bio": "⚠️Not financial advice⚠️\nTrader since 2024✨\nTikTok: yuutradess\nIG: Yukiitradesss\nI use GainzAlgo V2 Alpha\nGet my indicator⤵️",
+   "days": {
+    "2026-11-24": [
+     10,
+     1
+    ],
+    "2026-11-25": [
+     29,
+     1
+    ],
+    "2026-11-29": [
+     11,
+     1
+    ],
+    "2026-11-30": [
+     1285,
+     1
+    ]
+   },
+   "daysFrom": "2026-09-01"
   },
   "youtube:aisukitradess": {
    "views": 25990,
    "videos": 48,
    "status": "ok",
    "bioLink": "https://simplealgo.io/signals",
-   "bio": "2 years of trading📈\nTikTok: aisukitradess\nIG: Aisuki Tradess\n⚠️Not Financial Advice⚠️\nGet access at⤵️"
+   "bio": "2 years of trading📈\nTikTok: aisukitradess\nIG: Aisuki Tradess\n⚠️Not Financial Advice⚠️\nGet access at⤵️",
+   "days": {
+    "2026-09-03": [
+     1271,
+     1
+    ],
+    "2026-09-04": [
+     1795,
+     1
+    ],
+    "2026-09-07": [
+     23,
+     1
+    ],
+    "2026-09-08": [
+     8,
+     1
+    ],
+    "2026-09-09": [
+     1213,
+     1
+    ],
+    "2026-10-12": [
+     6,
+     1
+    ],
+    "2026-11-15": [
+     276,
+     2
+    ],
+    "2026-11-16": [
+     959,
+     1
+    ],
+    "2026-11-17": [
+     13,
+     1
+    ],
+    "2026-11-18": [
+     10,
+     1
+    ],
+    "2026-11-19": [
+     8,
+     1
+    ],
+    "2026-11-24": [
+     15,
+     1
+    ],
+    "2026-11-25": [
+     8,
+     1
+    ],
+    "2026-11-28": [
+     10,
+     1
+    ],
+    "2026-11-30": [
+     1619,
+     1
+    ],
+    "2026-12-02": [
+     2658,
+     1
+    ],
+    "2026-12-07": [
+     9,
+     1
+    ]
+   },
+   "daysFrom": "2026-09-01"
   },
   "youtube:mirela.trades": {
    "views": 613,
    "videos": 11,
    "status": "ok",
    "bioLink": "https://gainzalgo.com/gainzalgo-v2",
-   "bio": "Trading for 5 years 📊\nExploring market opportunities with GainzAlgoV2 Alpha 📈\nGain access here ⬇️"
+   "bio": "Trading for 5 years 📊\nExploring market opportunities with GainzAlgoV2 Alpha 📈\nGain access here ⬇️",
+   "days": {
+    "2026-11-18": [
+     4,
+     1
+    ],
+    "2026-11-19": [
+     0,
+     1
+    ],
+    "2026-11-20": [
+     1,
+     1
+    ],
+    "2026-11-25": [
+     10,
+     2
+    ],
+    "2026-11-27": [
+     25,
+     1
+    ],
+    "2026-12-02": [
+     3,
+     1
+    ],
+    "2026-12-03": [
+     97,
+     2
+    ],
+    "2026-12-06": [
+     8,
+     1
+    ],
+    "2026-12-07": [
+     466,
+     1
+    ]
+   },
+   "daysFrom": "2026-09-01"
   },
   "youtube:paulo_tradezz": {
    "views": 25173,
    "videos": 48,
    "status": "ok",
    "bioLink": "https://gainzalgo.com/gainzalgo-v2",
-   "bio": "Day Trader 📈\n⚠️not financial advice⚠️"
+   "bio": "Day Trader 📈\n⚠️not financial advice⚠️",
+   "days": {
+    "2026-09-03": [
+     3344,
+     3
+    ],
+    "2026-11-13": [
+     353,
+     1
+    ],
+    "2026-11-17": [
+     15,
+     1
+    ],
+    "2026-11-18": [
+     6,
+     1
+    ],
+    "2026-11-19": [
+     1218,
+     1
+    ],
+    "2026-11-23": [
+     1315,
+     1
+    ],
+    "2026-11-26": [
+     117,
+     1
+    ],
+    "2026-11-27": [
+     31,
+     1
+    ],
+    "2026-12-04": [
+     1270,
+     1
+    ],
+    "2026-12-08": [
+     1264,
+     1
+    ]
+   },
+   "daysFrom": "2026-09-01"
   },
   "youtube:danieltradezzz": {
    "views": 39894,
    "videos": 48,
    "status": "ok",
    "bioLink": "https://gainzalgo.com/gainzalgo-v2",
-   "bio": "I trade with GainzAlgo V2 Alpha\nGet my AI indicator 👇\n⚠️Not financial advice⚠️"
+   "bio": "I trade with GainzAlgo V2 Alpha\nGet my AI indicator 👇\n⚠️Not financial advice⚠️",
+   "days": {
+    "2026-09-01": [
+     145,
+     1
+    ],
+    "2026-09-03": [
+     1405,
+     1
+    ],
+    "2026-09-04": [
+     1480,
+     1
+    ],
+    "2026-11-05": [
+     1274,
+     1
+    ],
+    "2026-11-12": [
+     23,
+     1
+    ],
+    "2026-11-16": [
+     27,
+     1
+    ],
+    "2026-11-22": [
+     219,
+     1
+    ],
+    "2026-11-28": [
+     220,
+     1
+    ],
+    "2026-11-30": [
+     1345,
+     1
+    ],
+    "2026-12-02": [
+     35,
+     1
+    ],
+    "2026-12-05": [
+     27,
+     1
+    ],
+    "2026-12-08": [
+     3,
+     1
+    ],
+    "2026-12-09": [
+     1,
+     1
+    ]
+   },
+   "daysFrom": "2026-09-01"
   },
   "youtube:zhellytrades": {
    "views": 55,
    "videos": 1,
    "status": "ok",
    "bioLink": null,
-   "bio": "trading with purpose 📈\nig & tt: zhellytrades \nI'm using GainzAlgo V2 Alpha\nGet access 👇"
+   "bio": "trading with purpose 📈\nig & tt: zhellytrades \nI'm using GainzAlgo V2 Alpha\nGet access 👇",
+   "days": {
+    "2026-12-04": [
+     55,
+     1
+    ]
+   },
+   "daysFrom": "2026-09-01"
   },
   "youtube:heztrades": {
    "views": 6871,
    "videos": 8,
    "status": "ok",
    "bioLink": "https://gainzalgo.com/gainzalgo-v2",
-   "bio": "yt: tradehezz\nig: heztrades"
+   "bio": "yt: tradehezz\nig: heztrades",
+   "days": {
+    "2026-11-23": [
+     1290,
+     1
+    ],
+    "2026-11-24": [
+     1334,
+     1
+    ],
+    "2026-11-25": [
+     1227,
+     1
+    ],
+    "2026-11-26": [
+     4,
+     1
+    ],
+    "2026-11-27": [
+     155,
+     1
+    ],
+    "2026-11-28": [
+     1760,
+     1
+    ],
+    "2026-11-30": [
+     12,
+     1
+    ],
+    "2026-12-01": [
+     1390,
+     1
+    ]
+   },
+   "daysFrom": "2026-09-01"
   },
   "youtube:tradesmae": {
    "views": 14944,
    "videos": 19,
    "status": "ok",
    "bioLink": "https://gainzalgo.com/products/gainzalgo-v2",
-   "bio": "Charts into profit📈\nTT:@mae_trades\nIG:@_maetrades\nI'm using Gainzalgo V2 Alpha\nGet access👇🏻"
+   "bio": "Charts into profit📈\nTT:@mae_trades\nIG:@_maetrades\nI'm using Gainzalgo V2 Alpha\nGet access👇🏻",
+   "days": {
+    "2026-11-22": [
+     145,
+     6
+    ],
+    "2026-11-23": [
+     951,
+     2
+    ],
+    "2026-11-25": [
+     1148,
+     1
+    ],
+    "2026-11-26": [
+     1008,
+     1
+    ],
+    "2026-11-27": [
+     132,
+     2
+    ],
+    "2026-11-29": [
+     6600,
+     2
+    ],
+    "2026-11-30": [
+     1196,
+     1
+    ],
+    "2026-12-01": [
+     1670,
+     1
+    ],
+    "2026-12-02": [
+     2522,
+     2
+    ],
+    "2026-12-04": [
+     16,
+     1
+    ]
+   },
+   "daysFrom": "2026-09-01"
   },
   "youtube:theatrades": {
    "views": 30160,
    "videos": 41,
    "status": "ok",
    "bioLink": "https://gainzalgo.com/gainzalgo-v2",
-   "bio": "In charts we trust. 📊\nIG&TT: _theatrades\n⚠️NOT FINANCIAL ADVICE ⚠️\nI’m using Gainzalgo v2 Alpha\nget access👇🏻"
+   "bio": "In charts we trust. 📊\nIG&TT: _theatrades\n⚠️NOT FINANCIAL ADVICE ⚠️\nI’m using Gainzalgo v2 Alpha\nget access👇🏻",
+   "days": {
+    "2026-09-01": [
+     51,
+     1
+    ],
+    "2026-09-02": [
+     4,
+     1
+    ],
+    "2026-09-03": [
+     1439,
+     1
+    ],
+    "2026-09-04": [
+     46,
+     1
+    ],
+    "2026-09-05": [
+     7,
+     1
+    ],
+    "2026-09-06": [
+     8,
+     1
+    ],
+    "2026-09-07": [
+     72,
+     1
+    ],
+    "2026-09-08": [
+     13,
+     1
+    ],
+    "2026-09-11": [
+     1385,
+     1
+    ],
+    "2026-09-12": [
+     20,
+     1
+    ],
+    "2026-09-14": [
+     17,
+     1
+    ],
+    "2026-09-24": [
+     1462,
+     1
+    ],
+    "2026-11-23": [
+     20,
+     1
+    ],
+    "2026-11-24": [
+     7,
+     1
+    ],
+    "2026-11-26": [
+     1318,
+     2
+    ],
+    "2026-11-27": [
+     1338,
+     1
+    ],
+    "2026-11-29": [
+     1312,
+     2
+    ],
+    "2026-11-30": [
+     882,
+     1
+    ],
+    "2026-12-04": [
+     777,
+     1
+    ]
+   },
+   "daysFrom": "2026-09-01"
   },
   "youtube:amor.trades": {
    "views": 7778,
    "videos": 10,
    "status": "ok",
    "bioLink": "https://gainzalgo.com/gainzalgo-v2",
-   "bio": "Full-time day trader 🤑\nIG & TT: @amor.trades\n\nI'm using GainzAlgo V2 Alpha\nGet access 👇🏻"
+   "bio": "Full-time day trader 🤑\nIG & TT: @amor.trades\n\nI'm using GainzAlgo V2 Alpha\nGet access 👇🏻",
+   "days": {
+    "2026-09-03": [
+     1202,
+     1
+    ],
+    "2026-11-23": [
+     1328,
+     1
+    ],
+    "2026-11-24": [
+     1243,
+     1
+    ],
+    "2026-11-25": [
+     1275,
+     1
+    ],
+    "2026-11-26": [
+     1245,
+     1
+    ],
+    "2026-11-27": [
+     13,
+     1
+    ],
+    "2026-11-28": [
+     1610,
+     1
+    ],
+    "2026-11-29": [
+     4,
+     1
+    ],
+    "2026-11-30": [
+     58,
+     1
+    ],
+    "2026-12-01": [
+     3,
+     1
+    ]
+   },
+   "daysFrom": "2026-09-01"
   },
   "youtube:ma07_edits": {
    "views": 223002,
    "videos": 59,
    "status": "ok",
    "bioLink": "https://www.tiktok.com/@antreasmakrhs23",
-   "bio": "⚽Football skill channel ⚽\nHello!! I'm Andreas Makris Football creator⚽\n🎥YouTube/ creator\n📱Check out my social media!!\n🔻Instagram (39k+)\n🔻Tik tok\nYou can learn many football skills on this channel! 👍"
+   "bio": "⚽Football skill channel ⚽\nHello!! I'm Andreas Makris Football creator⚽\n🎥YouTube/ creator\n📱Check out my social media!!\n🔻Instagram (39k+)\n🔻Tik tok\nYou can learn many football skills on this channel! 👍",
+   "days": {},
+   "daysFrom": "2026-09-01"
   },
   "youtube:drea_trades": {
    "views": 2319,
    "videos": 4,
    "status": "ok",
    "bioLink": null,
-   "bio": ""
+   "bio": "",
+   "days": {
+    "2026-11-26": [
+     2277,
+     3
+    ],
+    "2026-11-30": [
+     51,
+     1
+    ]
+   },
+   "daysFrom": "2026-09-01"
   },
   "youtube:roz.trades": {
    "views": 4121068,
    "videos": 49,
    "status": "ok",
    "bioLink": "https://gainzalgo.com/gainzalgo-v2",
-   "bio": "Daytrader since 2020\nStudent • Trader • Investor\nNot Financial Advice\nGet Access 👇"
+   "bio": "Daytrader since 2020\nStudent • Trader • Investor\nNot Financial Advice\nGet Access 👇",
+   "days": {
+    "2026-09-01": [
+     24998,
+     1
+    ],
+    "2026-09-02": [
+     19251,
+     1
+    ],
+    "2026-09-24": [
+     1064,
+     1
+    ],
+    "2026-09-27": [
+     5080,
+     1
+    ],
+    "2026-09-28": [
+     2808,
+     1
+    ],
+    "2026-09-29": [
+     912,
+     1
+    ],
+    "2026-09-30": [
+     631,
+     1
+    ],
+    "2026-10-01": [
+     3986,
+     1
+    ],
+    "2026-10-03": [
+     1177,
+     1
+    ],
+    "2026-11-09": [
+     29,
+     1
+    ],
+    "2026-11-10": [
+     265,
+     3
+    ],
+    "2026-11-12": [
+     62,
+     1
+    ],
+    "2026-11-13": [
+     260,
+     2
+    ],
+    "2026-11-14": [
+     800,
+     1
+    ],
+    "2026-11-21": [
+     38,
+     1
+    ],
+    "2026-11-23": [
+     146,
+     2
+    ],
+    "2026-11-25": [
+     63,
+     1
+    ],
+    "2026-11-26": [
+     21,
+     1
+    ],
+    "2026-11-30": [
+     1089,
+     1
+    ],
+    "2026-12-02": [
+     1398,
+     1
+    ]
+   },
+   "daysFrom": "2026-09-01"
   },
   "youtube:michaeltradezz": {
    "views": 14833,
    "videos": 32,
    "status": "ok",
    "bioLink": "https://gainzalgo.com/gainzalgo-v2",
-   "bio": "Full-time day trader | Since 2022 💻📊\n⚠️ Not financial advice ⚠️\nStart here 👇"
+   "bio": "Full-time day trader | Since 2022 💻📊\n⚠️ Not financial advice ⚠️\nStart here 👇",
+   "days": {
+    "2026-11-08": [
+     22,
+     1
+    ],
+    "2026-11-09": [
+     371,
+     1
+    ],
+    "2026-11-10": [
+     1215,
+     1
+    ],
+    "2026-11-11": [
+     24,
+     1
+    ],
+    "2026-11-12": [
+     1265,
+     1
+    ],
+    "2026-11-13": [
+     30,
+     1
+    ],
+    "2026-11-14": [
+     23,
+     1
+    ],
+    "2026-11-15": [
+     13,
+     1
+    ],
+    "2026-11-16": [
+     76,
+     1
+    ],
+    "2026-11-17": [
+     821,
+     1
+    ],
+    "2026-11-18": [
+     28,
+     1
+    ],
+    "2026-11-19": [
+     1142,
+     1
+    ],
+    "2026-11-20": [
+     1203,
+     1
+    ],
+    "2026-11-21": [
+     1242,
+     1
+    ],
+    "2026-11-22": [
+     1459,
+     1
+    ],
+    "2026-11-23": [
+     1269,
+     1
+    ],
+    "2026-11-24": [
+     34,
+     1
+    ],
+    "2026-11-25": [
+     140,
+     1
+    ],
+    "2026-11-26": [
+     8,
+     1
+    ],
+    "2026-11-27": [
+     12,
+     1
+    ],
+    "2026-11-28": [
+     794,
+     1
+    ],
+    "2026-11-29": [
+     210,
+     1
+    ],
+    "2026-11-30": [
+     324,
+     1
+    ],
+    "2026-12-01": [
+     300,
+     1
+    ],
+    "2026-12-02": [
+     637,
+     1
+    ],
+    "2026-12-03": [
+     95,
+     1
+    ],
+    "2026-12-04": [
+     12,
+     1
+    ],
+    "2026-12-05": [
+     8,
+     1
+    ],
+    "2026-12-06": [
+     4,
+     1
+    ],
+    "2026-12-07": [
+     1323,
+     1
+    ],
+    "2026-12-08": [
+     49,
+     1
+    ],
+    "2026-12-09": [
+     824,
+     1
+    ]
+   },
+   "daysFrom": "2026-09-01"
   },
   "youtube:ishy_trades": {
    "views": 18954,
    "videos": 25,
    "status": "ok",
    "bioLink": "https://gainzalgo.com/gainzalgo-v2",
-   "bio": "In charts we trust 📊\nTrading using GainzAlgo V2 Alpha\n⚠️ Not Financial Advice ⚠️\nAi indicator 👇\n\nIg & tt :  Ishy_trades"
+   "bio": "In charts we trust 📊\nTrading using GainzAlgo V2 Alpha\n⚠️ Not Financial Advice ⚠️\nAi indicator 👇\n\nIg & tt :  Ishy_trades",
+   "days": {
+    "2026-11-03": [
+     1250,
+     1
+    ],
+    "2026-11-04": [
+     1219,
+     1
+    ],
+    "2026-11-05": [
+     1495,
+     1
+    ],
+    "2026-11-06": [
+     1652,
+     1
+    ],
+    "2026-11-07": [
+     1035,
+     1
+    ],
+    "2026-11-08": [
+     1397,
+     1
+    ],
+    "2026-11-09": [
+     1296,
+     1
+    ],
+    "2026-11-10": [
+     1283,
+     1
+    ],
+    "2026-11-11": [
+     43,
+     1
+    ],
+    "2026-11-12": [
+     2675,
+     1
+    ],
+    "2026-11-13": [
+     1517,
+     1
+    ],
+    "2026-11-14": [
+     26,
+     1
+    ],
+    "2026-11-15": [
+     996,
+     1
+    ],
+    "2026-11-16": [
+     12,
+     1
+    ],
+    "2026-11-17": [
+     10,
+     1
+    ],
+    "2026-11-18": [
+     5,
+     1
+    ],
+    "2026-11-19": [
+     15,
+     1
+    ],
+    "2026-11-20": [
+     13,
+     1
+    ],
+    "2026-11-22": [
+     596,
+     1
+    ],
+    "2026-11-25": [
+     648,
+     1
+    ],
+    "2026-11-27": [
+     1408,
+     1
+    ],
+    "2026-11-29": [
+     708,
+     2
+    ],
+    "2026-11-30": [
+     159,
+     1
+    ],
+    "2026-12-04": [
+     123,
+     1
+    ]
+   },
+   "daysFrom": "2026-09-01"
   },
   "youtube:leoncrimson-c1c": {
    "views": 4344,
    "videos": 6,
    "status": "ok",
    "bioLink": "https://gainzalgo.com/gainzalgo-v2",
-   "bio": "student trader l since 2020\nalways use GainzAlgo V2 Alpha 📈📊"
+   "bio": "student trader l since 2020\nalways use GainzAlgo V2 Alpha 📈📊",
+   "days": {
+    "2026-11-09": [
+     46,
+     1
+    ],
+    "2026-11-10": [
+     172,
+     1
+    ],
+    "2026-11-13": [
+     1371,
+     1
+    ],
+    "2026-11-14": [
+     820,
+     1
+    ],
+    "2026-11-16": [
+     1137,
+     1
+    ],
+    "2026-11-17": [
+     906,
+     1
+    ]
+   },
+   "daysFrom": "2026-09-01"
   },
   "youtube:joesil_trades": {
    "views": 0,
@@ -1531,49 +2318,220 @@ window.TRACKER_DATA = {
    "videos": 2,
    "status": "ok",
    "bioLink": null,
-   "bio": ""
+   "bio": "",
+   "days": {},
+   "daysFrom": "2026-09-01"
   },
   "youtube:yaniestrading": {
    "views": 11,
    "videos": 2,
    "status": "ok",
    "bioLink": "https://gainzalgo.com/gainzalgo-v2",
-   "bio": "In charts we trust 📊\n\nTiktok:  yanies.assets\nInstagram: _yaniestrading\n⚠️NOT FINANCIAL ADVICE⚠️\nI’m using Gainzalgo v2 Alpha \nget access here 👇"
+   "bio": "In charts we trust 📊\n\nTiktok:  yanies.assets\nInstagram: _yaniestrading\n⚠️NOT FINANCIAL ADVICE⚠️\nI’m using Gainzalgo v2 Alpha \nget access here 👇",
+   "days": {
+    "2026-11-30": [
+     7,
+     1
+    ],
+    "2026-12-02": [
+     4,
+     1
+    ]
+   },
+   "daysFrom": "2026-09-01"
   },
   "youtube:tradewithkazu": {
    "views": 0,
    "videos": 0,
    "status": "ok",
    "bioLink": "https://gainzalgo.com/gainzalgo-v2",
-   "bio": "Full-Time Day Trader | Consistency & Profits Daily \nSecret Weapon: GainzAlgo V2 Alpha 🔥\n⚠️Not Financial Advice ⚠️\n Check this out ! 👇"
+   "bio": "Full-Time Day Trader | Consistency & Profits Daily \nSecret Weapon: GainzAlgo V2 Alpha 🔥\n⚠️Not Financial Advice ⚠️\n Check this out ! 👇",
+   "days": {},
+   "daysFrom": "2026-09-01"
   },
   "youtube:grey_tradez": {
    "views": 21566,
    "videos": 48,
    "status": "ok",
    "bioLink": "https://gainzalgo.com/products/gainzalgo-v2",
-   "bio": "Professional trader since 2022\nTrading using GainzAlgo V2 Alpha\nThis is not financial advice ⚠️\nMy AI indicator 👇"
+   "bio": "Professional trader since 2022\nTrading using GainzAlgo V2 Alpha\nThis is not financial advice ⚠️\nMy AI indicator 👇",
+   "days": {
+    "2026-11-17": [
+     16,
+     1
+    ],
+    "2026-11-19": [
+     44,
+     2
+    ],
+    "2026-11-21": [
+     17,
+     1
+    ],
+    "2026-11-23": [
+     1,
+     1
+    ]
+   },
+   "daysFrom": "2026-09-01"
   },
   "youtube:marcustrade1": {
    "views": 51652,
    "videos": 26,
    "status": "ok",
    "bioLink": "https://gainzalgo.com/charts",
-   "bio": "⚠️ Not financial advice ⚠️\nActive day trader since 2020 📈"
+   "bio": "⚠️ Not financial advice ⚠️\nActive day trader since 2020 📈",
+   "days": {
+    "2026-11-13": [
+     145,
+     1
+    ],
+    "2026-11-14": [
+     36,
+     1
+    ],
+    "2026-11-15": [
+     1512,
+     1
+    ],
+    "2026-11-17": [
+     2204,
+     2
+    ],
+    "2026-11-19": [
+     1295,
+     1
+    ],
+    "2026-11-20": [
+     293,
+     1
+    ],
+    "2026-11-22": [
+     496,
+     1
+    ],
+    "2026-11-23": [
+     1217,
+     1
+    ],
+    "2026-11-24": [
+     517,
+     1
+    ],
+    "2026-11-25": [
+     1537,
+     2
+    ],
+    "2026-11-26": [
+     1583,
+     2
+    ],
+    "2026-11-27": [
+     2423,
+     2
+    ],
+    "2026-11-28": [
+     1307,
+     1
+    ],
+    "2026-11-30": [
+     531,
+     1
+    ],
+    "2026-12-01": [
+     1440,
+     2
+    ],
+    "2026-12-02": [
+     31100,
+     1
+    ],
+    "2026-12-04": [
+     1280,
+     1
+    ],
+    "2026-12-05": [
+     3500,
+     1
+    ],
+    "2026-12-06": [
+     9,
+     1
+    ],
+    "2026-12-08": [
+     7,
+     1
+    ],
+    "2026-12-09": [
+     20,
+     1
+    ]
+   },
+   "daysFrom": "2026-09-01"
   },
   "youtube:steltrades": {
    "views": 15493,
    "videos": 48,
    "status": "ok",
    "bioLink": "https://gainzalgo.com/gainzalgo-v2",
-   "bio": "Turning profit into patience 📈\nI always use GainzAlgo V2 Alpha\nGet access 👇🏻"
+   "bio": "Turning profit into patience 📈\nI always use GainzAlgo V2 Alpha\nGet access 👇🏻",
+   "days": {
+    "2026-09-03": [
+     1253,
+     2
+    ],
+    "2026-09-04": [
+     1260,
+     1
+    ],
+    "2026-09-05": [
+     1250,
+     2
+    ],
+    "2026-09-06": [
+     7,
+     1
+    ],
+    "2026-11-15": [
+     6,
+     1
+    ],
+    "2026-11-19": [
+     21,
+     1
+    ],
+    "2026-11-24": [
+     3,
+     1
+    ],
+    "2026-11-29": [
+     1164,
+     2
+    ]
+   },
+   "daysFrom": "2026-09-01"
   },
   "youtube:christiantradezzz": {
    "views": 26631,
    "videos": 48,
    "status": "ok",
    "bioLink": "https://gainzalgo.com/products/gainzalgo-v2",
-   "bio": "Trading full-time\n⚠️ Not financial Advice ⚠️\nThe access 👇"
+   "bio": "Trading full-time\n⚠️ Not financial Advice ⚠️\nThe access 👇",
+   "days": {
+    "2026-11-13": [
+     2,
+     1
+    ],
+    "2026-11-16": [
+     22,
+     1
+    ],
+    "2026-11-26": [
+     19,
+     1
+    ]
+   },
+   "daysFrom": "2026-09-01"
   }
  }
 };
