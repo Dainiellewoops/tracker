@@ -94,7 +94,7 @@
     <img class="logo" src="logo.png" alt="GainzAlgo" onerror="this.remove();document.getElementById('mark').hidden=false">
     <div class="mark" id="mark" hidden><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-5 4 4 8-9" fill="none" stroke="#1fe08a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 7h5v5" fill="none" stroke="#1fe08a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <div class="titles">
-      <span class="eyebrow"><a href="https://gainzalgo.com/products/gainzalgo-v2" target="_blank" rel="noopener noreferrer">GainzAlgo V2 Alpha</a> · Creator campaign</span>
+      <span class="eyebrow"><a href="https://gainzalgo.com/gainzalgo-v2" target="_blank" rel="noopener noreferrer">GainzAlgo V2 Alpha</a> · Creator campaign</span>
       <h1>Creator <span class="g">Views</span> Tracker</h1>
     </div>
     <span class="live"><i></i>Live from the SMP sheet</span>
@@ -164,7 +164,7 @@ function startTracker() {
   };
 
   // ---- Correct bio link ----
-  var CORRECT_LINK = 'gainzalgo.com/products/gainzalgo-v2';
+  var CORRECT_LINK = 'gainzalgo.com/gainzalgo-v2';
   function normLink(u) { return String(u || '').toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split(/[?#]/)[0].replace(/\/+$/, ''); }
   function isCorrect(u) { return normLink(u) === CORRECT_LINK; }
   // ---- Date range ----
@@ -267,7 +267,7 @@ function startTracker() {
     var b2 = document.createElement('b'); b2.textContent = top ? top.name : '—';
     sub.appendChild(b1); sub.appendChild(document.createTextNode(' views (' + periodLabel() + ') across ' + people.length + ' people. Top performer: '));
     sub.appendChild(b2); sub.appendChild(document.createTextNode('. Views updated ' + whenTxt + '.'));
-    document.getElementById('foot').textContent = 'The list of people and handles comes live from the SMP Google Sheet; views are refreshed every hour from each account’s public videos, Shorts and Reels. After editing the sheet, press Refresh to see it right away; new handles show “Pending” until the next hourly views update fills in their numbers. Links in red (\u26A0 link not working) mean the platform says that account doesn’t exist; fix the handle in the sheet. Under each handle: \u2713 means the bio links to the correct page (gainzalgo.com/products/gainzalgo-v2), \u26A0 wrong link means it points somewhere else, \u2717 means there\u2019s no link in the bio, and \u201cshow bio\u201d opens the bio text. \uD83D\uDCCC under the views shows the views on each pinned video (click to open it); YouTube has no pinned videos. Pick a date range to count only videos posted in those dates (with all the views they\u2019ve earned so far); \u201cno dates yet\u201d means posting dates for that account haven\u2019t been collected yet. YouTube rounds large counts and only the latest 48 YouTube videos per channel are counted.';
+    document.getElementById('foot').textContent = 'The list of people and handles comes live from the SMP Google Sheet; views are refreshed every hour from each account’s public videos, Shorts and Reels. After editing the sheet, press Refresh to see it right away; new handles show “Pending” until the next hourly views update fills in their numbers. Links in red (\u26A0 link not working) mean the platform says that account doesn’t exist; fix the handle in the sheet. Under each handle: \u2713 means the bio links to the correct page (gainzalgo.com/gainzalgo-v2), \u26A0 wrong link means it points somewhere else, \u2717 means there\u2019s no link in the bio, and \u201cshow bio\u201d opens the bio text. \uD83D\uDCCC under the views shows the views on each pinned video (click to open it); YouTube has no pinned videos. Pick a date range to count only videos posted in those dates (with all the views they\u2019ve earned so far); \u201cno dates yet\u201d means posting dates for that account haven\u2019t been collected yet. YouTube rounds large counts and only the latest 48 YouTube videos per channel are counted.';
 
     var sortKey = window.__sortKey || 'total';
     var q = document.getElementById('q'), sel = document.getElementById('sortSel'), tb = document.getElementById('rows');
