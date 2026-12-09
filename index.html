@@ -6,7 +6,7 @@
 <meta http-equiv="refresh" content="900">
 <title>GainzAlgo Creator Views Tracker</title>
 <style>
-  :root{--ok:#1fe08a;--bg:#050806;--panel:#0c120e;--panel2:#111a14;--fg:#e9f7ef;--muted:#7f9a8a;--line:#1c2a21;--tt:#f2f2f2;--ig:#ff4fa3;--yt:#ff3b30;--accent:#1fe08a;--accent2:#0fb86c;--bad:#ff4d5e;color-scheme:dark}
+  :root{--ok:#1fe08a;--bg:#050806;--panel:#0c120e;--panel2:#111a14;--fg:#e9f7ef;--muted:#7f9a8a;--line:#1c2a21;--tt:#f2f2f2;--ig:#ff4fa3;--yt:#ff3b30;--accent:#1fe08a;--accent2:#0fb86c;--bad:#ff4d5e;--warnc:#ffb020;color-scheme:dark}
   *{box-sizing:border-box}
   body{margin:0;background:radial-gradient(1200px 500px at 15% -10%,rgba(31,224,138,.16),transparent 60%),radial-gradient(900px 400px at 100% 0,rgba(31,224,138,.07),transparent 60%),var(--bg);background-attachment:fixed;color:var(--fg);font:15px/1.45 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
   .wrap{max-width:1240px;margin:0 auto;padding:22px 20px 60px}
@@ -66,6 +66,9 @@
   .bio{display:block;font-size:11px;margin-top:2px;white-space:nowrap}
   td a.biolink{border-bottom:none;color:var(--ok)}
   .bio.no{color:var(--bad)}
+  td a.biolink.wrong{color:var(--warnc)}
+  .eyebrow a{color:inherit;text-decoration:none;border-bottom:1px dotted rgba(31,224,138,.6)}
+  .eyebrow a:hover{color:#3cf09e}
   .bio.unk{color:var(--muted)}
   details.biotext{font-size:11px;margin-top:2px}
   details.biotext summary{cursor:pointer;color:var(--accent);list-style:none;white-space:nowrap}
@@ -91,7 +94,7 @@
     <img class="logo" src="logo.png" alt="GainzAlgo" onerror="this.remove();document.getElementById('mark').hidden=false">
     <div class="mark" id="mark" hidden><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-5 4 4 8-9" fill="none" stroke="#1fe08a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 7h5v5" fill="none" stroke="#1fe08a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <div class="titles">
-      <span class="eyebrow">GainzAlgo V2 Alpha · Creator campaign</span>
+      <span class="eyebrow"><a href="https://gainzalgo.com/products/gainzalgo-v2" target="_blank" rel="noopener noreferrer">GainzAlgo V2 Alpha</a> · Creator campaign</span>
       <h1>Creator <span class="g">Views</span> Tracker</h1>
     </div>
     <span class="live"><i></i>Live from the SMP sheet</span>
@@ -160,6 +163,10 @@ function startTracker() {
     return fmt(n);
   };
 
+  // ---- Correct bio link ----
+  var CORRECT_LINK = 'gainzalgo.com/products/gainzalgo-v2';
+  function normLink(u) { return String(u || '').toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split(/[?#]/)[0].replace(/\/+$/, ''); }
+  function isCorrect(u) { return normLink(u) === CORRECT_LINK; }
   // ---- Date range ----
   var PERIOD = { key: 'all', from: null, to: null };
   function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -242,13 +249,13 @@ function startTracker() {
   function render(people) {
     var sum = function (k) { return people.reduce(function (s, r) { return s + r[k]; }, 0); };
     var tEl = document.getElementById('tiles'); tEl.textContent = '';
-    [['Total views', sum('total'), null], ['TikTok views', sum('tt'), 'var(--tt)'], ['Instagram views', sum('ig'), 'var(--ig)'], ['YouTube views', sum('yt'), 'var(--yt)'], ['People tracked', people.length, null], ['Accounts with a bio link', 'BIO', null], ['Links not working', 'BROKEN', null]].forEach(function (t) {
+    [['Total views', sum('total'), null], ['TikTok views', sum('tt'), 'var(--tt)'], ['Instagram views', sum('ig'), 'var(--ig)'], ['YouTube views', sum('yt'), 'var(--yt)'], ['People tracked', people.length, null], ['Correct bio link', 'BIO', null], ['Links not working', 'BROKEN', null]].forEach(function (t) {
       var c = document.createElement('div'); c.className = 'card tile';
       var k = document.createElement('div'); k.className = 'k';
       if (t[2]) { var d = document.createElement('span'); d.className = 'dot'; d.style.background = t[2]; k.appendChild(d); }
       k.appendChild(document.createTextNode(t[0]));
       var v = document.createElement('div'); v.className = 'v'; if (t[1] === 'BROKEN') { var nb = 0; people.forEach(function (p) { P.forEach(function (x) { var a = p.acc[x[1]]; if (a && a.status === 'notfound') nb++; }); }); v.textContent = String(nb); if (nb) v.style.color = 'var(--bad)'; v.title = nb + ' account links in the sheet point to accounts that don\u2019t exist'; }
-      else if (t[1] === 'BIO') { var withL = 0, checked = 0; people.forEach(function (p) { P.forEach(function (x) { var a = p.acc[x[1]]; if (!a || a.note || a.status === 'notfound' || a.bioLink === undefined) return; checked++; if (a.bioLink) withL++; }); }); v.textContent = withL + ' / ' + checked; v.title = withL + ' of ' + checked + ' checked accounts have a link in their bio'; }
+      else if (t[1] === 'BIO') { var withL = 0, checked = 0; people.forEach(function (p) { P.forEach(function (x) { var a = p.acc[x[1]]; if (!a || a.note || a.status === 'notfound' || a.bioLink === undefined) return; checked++; if (a.bioLink && isCorrect(a.bioLink)) withL++; }); }); v.textContent = withL + ' / ' + checked; v.title = withL + ' of ' + checked + ' checked accounts link to ' + CORRECT_LINK; }
       else { v.textContent = t[0] === 'People tracked' ? fmt(t[1]) : short(t[1]); v.title = fmt(t[1]); }
       c.appendChild(k); c.appendChild(v); tEl.appendChild(c);
     });
@@ -260,7 +267,7 @@ function startTracker() {
     var b2 = document.createElement('b'); b2.textContent = top ? top.name : '—';
     sub.appendChild(b1); sub.appendChild(document.createTextNode(' views (' + periodLabel() + ') across ' + people.length + ' people. Top performer: '));
     sub.appendChild(b2); sub.appendChild(document.createTextNode('. Views updated ' + whenTxt + '.'));
-    document.getElementById('foot').textContent = 'The list of people and handles comes live from the SMP Google Sheet; views are refreshed every hour from each account’s public videos, Shorts and Reels. After editing the sheet, press Refresh to see it right away; new handles show “Pending” until the next hourly views update fills in their numbers. Links in red (\u26A0 link not working) mean the platform says that account doesn’t exist; fix the handle in the sheet. Under each handle: \u2713 shows the link in that account\u2019s bio, \u2717 means there\u2019s no link in the bio, and \u201cshow bio\u201d opens the bio text. \uD83D\uDCCC under the views shows the views on each pinned video (click to open it); YouTube has no pinned videos. Pick a date range to count only videos posted in those dates (with all the views they\u2019ve earned so far); \u201cno dates yet\u201d means posting dates for that account haven\u2019t been collected yet. YouTube rounds large counts and only the latest 48 YouTube videos per channel are counted.';
+    document.getElementById('foot').textContent = 'The list of people and handles comes live from the SMP Google Sheet; views are refreshed every hour from each account’s public videos, Shorts and Reels. After editing the sheet, press Refresh to see it right away; new handles show “Pending” until the next hourly views update fills in their numbers. Links in red (\u26A0 link not working) mean the platform says that account doesn’t exist; fix the handle in the sheet. Under each handle: \u2713 means the bio links to the correct page (gainzalgo.com/products/gainzalgo-v2), \u26A0 wrong link means it points somewhere else, \u2717 means there\u2019s no link in the bio, and \u201cshow bio\u201d opens the bio text. \uD83D\uDCCC under the views shows the views on each pinned video (click to open it); YouTube has no pinned videos. Pick a date range to count only videos posted in those dates (with all the views they\u2019ve earned so far); \u201cno dates yet\u201d means posting dates for that account haven\u2019t been collected yet. YouTube rounds large counts and only the latest 48 YouTube videos per channel are counted.';
 
     var sortKey = window.__sortKey || 'total';
     var q = document.getElementById('q'), sel = document.getElementById('sortSel'), tb = document.getElementById('rows');
@@ -282,8 +289,11 @@ function startTracker() {
       if (typeof a.bioLink === 'string' && /^https?:\/\//i.test(a.bioLink)) {
         b.className = 'bio';
         var bl = document.createElement('a'); bl.className = 'biolink'; bl.href = a.bioLink; bl.target = '_blank'; bl.rel = 'noopener noreferrer';
-        var shown = a.bioLink.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
-        bl.textContent = '\u2713 ' + (shown.length > 28 ? shown.slice(0, 26) + '\u2026' : shown); bl.title = 'Link in bio: ' + a.bioLink;
+        var shown = a.bioLink.replace(/^https?:\/\/(www\.)?/i, '').split(/[?#]/)[0].replace(/\/$/, '');
+        var ok = isCorrect(a.bioLink);
+        if (!ok) bl.className = 'biolink wrong';
+        bl.textContent = (ok ? '\u2713 ' : '\u26A0 wrong link: ') + (shown.length > 28 ? shown.slice(0, 26) + '\u2026' : shown);
+        bl.title = ok ? 'Correct link in bio: ' + a.bioLink : 'Bio links to ' + a.bioLink + ' \u2014 should be https://' + CORRECT_LINK;
         b.appendChild(bl);
       } else if (a.bioLink === null) { b.className = 'bio no'; b.textContent = '\u2717 no bio link'; }
       else { b.className = 'bio unk'; b.textContent = 'bio not checked yet'; }
