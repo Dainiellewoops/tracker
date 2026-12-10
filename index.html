@@ -84,6 +84,18 @@
   .bar span{display:block;height:100%}
   .legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:10px;flex-wrap:wrap}
   .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+  .posted{margin-top:18px}
+  .posted .ph{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+  .posted h2{font:800 18px/1.2 "Inter",system-ui,sans-serif;margin:0}
+  .posted h2 .g{color:var(--accent)}
+  .posted select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg)}
+  .psum{font-size:13px;color:var(--muted)}
+  .psum b{color:var(--accent)}
+  .pchip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+  .pchip.yes{background:rgba(31,224,138,.14);color:var(--accent);border:1px solid rgba(31,224,138,.4)}
+  .pchip.no{background:rgba(255,77,94,.10);color:var(--bad);border:1px solid rgba(255,77,94,.35)}
+  .pchip.unk{background:transparent;color:var(--muted);border:1px dashed var(--line);font-weight:500}
+  .pchip small{font-weight:500;opacity:.85}
   .foot{color:var(--muted);font-size:12px;margin-top:18px}
   .err{background:var(--panel);border:1px solid var(--bad);color:var(--bad);padding:14px;border-radius:10px}
 </style>
@@ -142,6 +154,24 @@
       </table>
     </div>
     <div class="legend"><span><i style="background:var(--tt)"></i>TikTok</span><span><i style="background:var(--ig)"></i>Instagram</span><span><i style="background:var(--yt)"></i>YouTube</span></div>
+  </div>
+
+  <div class="card posted" id="posted">
+    <div class="ph">
+      <h2>Posted <span class="g" id="postedWord">today</span>?</h2>
+      <select id="postDay" aria-label="Which day">
+        <option value="0">Today</option>
+        <option value="1">Yesterday</option>
+        <option value="2">2 days ago</option>
+      </select>
+      <span class="psum" id="postSum"></span>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Name</th><th>TikTok</th><th>Instagram</th><th>YouTube</th><th>Overall</th></tr></thead>
+        <tbody id="postedRows"></tbody>
+      </table>
+    </div>
   </div>
 
   <p class="foot" id="foot"></p>
@@ -366,6 +396,60 @@ function startTracker() {
       th.onclick = function () { sortKey = window.__sortKey = th.getAttribute('data-sort'); sel.value = sortKey; draw(); };
     });
     draw();
+    window.__people = people;
+    renderPosted(people);
+  }
+
+  // ---- Posted today? ----
+  function manilaDay(offset) {
+    var d = new Date(Date.now() - (offset || 0) * 86400000);
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+  }
+  function renderPosted(people) {
+    var sel = document.getElementById('postDay'), tb = document.getElementById('postedRows');
+    if (!sel || !tb) return;
+    sel.onchange = function () { if (window.__people) renderPosted(window.__people); };
+    var off = Number(sel.value) || 0, day = manilaDay(off);
+    var word = off === 0 ? 'today' : off === 1 ? 'yesterday' : '2 days ago';
+    document.getElementById('postedWord').textContent = word;
+    var rows = people.map(function (p) {
+      var cells = P.map(function (x) {
+        var a = p.acc[x[1]];
+        if (!a || a.note) return { k: 'none' };
+        if (a.status === 'notfound') return { k: 'broken' };
+        if (!a.days) return { k: 'unk' };
+        if (x[1] === 'youtube' && a.daysFrom && day < a.daysFrom) return { k: 'unk' };
+        var b = a.days[day];
+        return b && b[1] > 0 ? { k: 'yes', n: b[1], v: b[0] } : { k: 'no' };
+      });
+      var anyYes = cells.some(function (c) { return c.k === 'yes'; });
+      var anyKnown = cells.some(function (c) { return c.k === 'yes' || c.k === 'no'; });
+      return { name: p.name, cells: cells, overall: anyYes ? 'yes' : anyKnown ? 'no' : 'unk' };
+    });
+    var order = { no: 0, unk: 1, yes: 2 };
+    rows.sort(function (a, b) { return order[a.overall] - order[b.overall] || a.name.localeCompare(b.name); });
+    var posted = rows.filter(function (r) { return r.overall === 'yes'; }).length;
+    var sum = document.getElementById('postSum'); sum.textContent = '';
+    var bb = document.createElement('b'); bb.textContent = posted + ' of ' + rows.length;
+    sum.appendChild(bb); sum.appendChild(document.createTextNode(' people posted ' + word + ' (' + day + ', Manila time)'));
+    tb.textContent = '';
+    rows.forEach(function (r) {
+      var tr = tb.insertRow();
+      var n = tr.insertCell(); n.className = 'name'; n.textContent = r.name;
+      r.cells.forEach(function (c) {
+        var td = tr.insertCell();
+        if (c.k === 'none') { td.textContent = '\u2014'; td.className = 'none'; return; }
+        var s = document.createElement('span');
+        if (c.k === 'yes') { s.className = 'pchip yes'; s.textContent = '\u2713 Posted ' + (c.n > 1 ? c.n + 'x ' : ''); var sm = document.createElement('small'); sm.textContent = short(c.v) + ' views'; s.appendChild(sm); }
+        else if (c.k === 'no') { s.className = 'pchip no'; s.textContent = '\u2717 Not yet'; }
+        else if (c.k === 'broken') { s.className = 'pchip no'; s.textContent = '\u26A0 link not working'; }
+        else { s.className = 'pchip unk'; s.textContent = 'unknown'; s.title = 'Posting dates for this account haven\u2019t been read yet'; }
+        td.appendChild(s);
+      });
+      var o = tr.insertCell(); var os = document.createElement('span');
+      os.className = 'pchip ' + r.overall; os.textContent = r.overall === 'yes' ? '\u2713 Posted' : r.overall === 'no' ? '\u2717 Didn\u2019t post' : 'unknown';
+      o.appendChild(os);
+    });
   }
 
   function load(done) {
