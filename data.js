@@ -1,12 +1,23 @@
 window.TRACKER_DATA = {
- "updatedAt": "2026-12-10T00:40:00Z",
+ "updatedAt": "2026-12-10T06:45:00Z",
  "accounts": {
   "tiktok:drea_trades1": {
    "views": 912,
    "videos": 5,
    "status": "ok",
    "bio": "Charts into profitGet access\nIG and YT: drea_trades\nI'm using GainzAlgo V2 Alpha\nGet access👇\nhttps://gainzalgo.com/gainzalgo-v2",
-   "bioLink": "https://gainzalgo.com/gainzalgo-v2"
+   "bioLink": "https://gainzalgo.com/gainzalgo-v2",
+   "days": {
+    "2026-11-30": [
+     527,
+     3
+    ],
+    "2026-12-01": [
+     385,
+     2
+    ]
+   },
+   "pinned": []
   },
   "tiktok:bjorn.lives": {
    "views": 0,
@@ -27,28 +38,116 @@ window.TRACKER_DATA = {
    "videos": 1,
    "status": "ok",
    "bio": "Mastering the markets every day. 📊\nConsistency > Perfection. 💹\nUsing GainzAlgo V2 Alpha\nGet here at GainzAlgo.com",
-   "bioLink": "https://GainzAlgo.com"
+   "bioLink": "https://GainzAlgo.com",
+   "days": {
+    "2026-12-01": [
+     6,
+     1
+    ]
+   },
+   "pinned": []
   },
   "tiktok:chartsbyjoesil": {
    "views": 10472,
    "videos": 15,
    "status": "ok",
    "bio": "Full-time day trader | Since 2022 💻📊\n⚠️Not financial advice⚠️\nStart here 👇\nhttps://gainzalgo.com/products/gainzalgo-v2",
-   "bioLink": "https://gainzalgo.com/products/gainzalgo-v2"
+   "bioLink": "https://gainzalgo.com/products/gainzalgo-v2",
+   "days": {
+    "2026-07-01": [
+     7630,
+     1
+    ],
+    "2026-07-02": [
+     510,
+     1
+    ],
+    "2026-07-03": [
+     845,
+     1
+    ],
+    "2026-07-04": [
+     224,
+     1
+    ],
+    "2026-07-05": [
+     297,
+     1
+    ],
+    "2026-07-06": [
+     23,
+     1
+    ],
+    "2026-07-07": [
+     27,
+     1
+    ],
+    "2026-07-12": [
+     33,
+     1
+    ],
+    "2026-11-29": [
+     142,
+     1
+    ],
+    "2026-11-30": [
+     209,
+     1
+    ],
+    "2026-12-01": [
+     164,
+     1
+    ],
+    "2026-12-02": [
+     97,
+     1
+    ],
+    "2026-12-03": [
+     100,
+     1
+    ],
+    "2026-12-04": [
+     69,
+     1
+    ],
+    "2026-12-06": [
+     102,
+     1
+    ]
+   },
+   "pinned": []
   },
   "tiktok:yanies.assets": {
    "views": 1,
    "videos": 1,
    "status": "ok",
    "bio": "In charts we trust📊\nIG & YT: _yaniestrading\n⚠️NOT FINANCIAL ADVICE⚠️\nI'm using Gainzalgo v2 Alpha\nget access here👉 gainzalgo.com",
-   "bioLink": "https://gainzalgo.com"
+   "bioLink": "https://gainzalgo.com",
+   "days": {
+    "2026-12-02": [
+     1,
+     1
+    ]
+   },
+   "pinned": []
   },
   "tiktok:chartwithclyde": {
-   "views": 897,
+   "views": 898,
    "videos": 2,
    "status": "ok",
    "bio": "Day Trading Since 2024\nPowered by : GainzAlgo V2 Alpha 📈\n⚠️ Not a Financial Advice ⚠️\nGet Access at gainzalgo.com",
-   "bioLink": "https://gainzalgo.com"
+   "bioLink": "https://gainzalgo.com",
+   "days": {
+    "2026-11-15": [
+     680,
+     1
+    ],
+    "2026-11-18": [
+     218,
+     1
+    ]
+   },
+   "pinned": []
   },
   "tiktok:algojanfx": {
    "views": 2062,
@@ -62,7 +161,14 @@ window.TRACKER_DATA = {
    "videos": 1,
    "status": "ok",
    "bio": "",
-   "bioLink": null
+   "bioLink": null,
+   "days": {
+    "2026-11-29": [
+     85,
+     1
+    ]
+   },
+   "pinned": []
   },
   "tiktok:forexkyoto": {
    "views": 0,
@@ -2556,7 +2662,49 @@ window.TRACKER_DATA = {
   },
   "tiktok:ai.signals": {
    "bio": "Buy/Sell Indicator for Tradingview\nEST. 2020",
-   "bioLink": null
+   "bioLink": null,
+   "status": "ok",
+   "views": 5939,
+   "videos": 12,
+   "days": {
+    "2023-08-12": [
+     2136,
+     3
+    ],
+    "2023-08-14": [
+     855,
+     1
+    ],
+    "2023-08-15": [
+     242,
+     1
+    ],
+    "2023-08-20": [
+     525,
+     2
+    ],
+    "2023-08-21": [
+     251,
+     1
+    ],
+    "2023-08-22": [
+     278,
+     1
+    ],
+    "2023-08-23": [
+     290,
+     1
+    ],
+    "2023-08-24": [
+     270,
+     1
+    ],
+    "2024-01-10": [
+     1092,
+     1
+    ]
+   },
+   "pinned": []
   },
   "tiktok:antreasmakrhs23": {
    "bio": "",
@@ -2564,7 +2712,70 @@ window.TRACKER_DATA = {
   },
   "tiktok:ranzjr16": {
    "bio": "💹 Stay patient. Stay disciplined.\nTrade with a plan.\nUsing GainzAlgo V2 Alpha 📈📊\nGet here at GainzAlgo.com!",
-   "bioLink": "https://GainzAlgo.com"
+   "bioLink": "https://GainzAlgo.com",
+   "status": "ok",
+   "views": 3328,
+   "videos": 13,
+   "days": {
+    "2026-07-30": [
+     595,
+     1
+    ],
+    "2026-08-02": [
+     103,
+     1
+    ],
+    "2026-08-03": [
+     306,
+     1
+    ],
+    "2026-08-07": [
+     10,
+     1
+    ],
+    "2026-11-12": [
+     77,
+     1
+    ],
+    "2026-11-13": [
+     195,
+     1
+    ],
+    "2026-11-14": [
+     198,
+     1
+    ],
+    "2026-11-16": [
+     230,
+     1
+    ],
+    "2026-11-17": [
+     254,
+     1
+    ],
+    "2026-11-19": [
+     155,
+     1
+    ],
+    "2026-11-20": [
+     327,
+     1
+    ],
+    "2026-11-21": [
+     465,
+     1
+    ],
+    "2026-11-24": [
+     413,
+     1
+    ]
+   },
+   "pinned": [
+    {
+     "url": "https://www.tiktok.com/@ranzjr16/video/7709892898803748117",
+     "views": 155
+    }
+   ]
   },
   "tiktok:idkwhoiam77": {
    "bio": "",
