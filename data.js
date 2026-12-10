@@ -1,16 +1,21 @@
 window.TRACKER_DATA = {
- "updatedAt": "2026-12-09T16:50:00Z",
+ "updatedAt": "2026-12-10T00:40:00Z",
  "accounts": {
   "tiktok:drea_trades1": {
    "views": 912,
    "videos": 5,
-   "status": "ok"
+   "status": "ok",
+   "bio": "Charts into profitGet access\nIG and YT: drea_trades\nI'm using GainzAlgo V2 Alpha\nGet access👇\nhttps://gainzalgo.com/gainzalgo-v2",
+   "bioLink": "https://gainzalgo.com/gainzalgo-v2"
   },
   "tiktok:bjorn.lives": {
    "views": 0,
    "videos": 0,
    "status": "ok",
-   "bioLink": null
+   "bioLink": null,
+   "bio": "",
+   "days": {},
+   "pinned": []
   },
   "tiktok:kheldotradez": {
    "views": 0,
@@ -20,37 +25,53 @@ window.TRACKER_DATA = {
   "tiktok:tradewith_ishy": {
    "views": 6,
    "videos": 1,
-   "status": "ok"
+   "status": "ok",
+   "bio": "Mastering the markets every day. 📊\nConsistency > Perfection. 💹\nUsing GainzAlgo V2 Alpha\nGet here at GainzAlgo.com",
+   "bioLink": "https://GainzAlgo.com"
   },
   "tiktok:chartsbyjoesil": {
    "views": 10472,
    "videos": 15,
-   "status": "ok"
+   "status": "ok",
+   "bio": "Full-time day trader | Since 2022 💻📊\n⚠️Not financial advice⚠️\nStart here 👇\nhttps://gainzalgo.com/products/gainzalgo-v2",
+   "bioLink": "https://gainzalgo.com/products/gainzalgo-v2"
   },
   "tiktok:yanies.assets": {
    "views": 1,
    "videos": 1,
-   "status": "ok"
+   "status": "ok",
+   "bio": "In charts we trust📊\nIG & YT: _yaniestrading\n⚠️NOT FINANCIAL ADVICE⚠️\nI'm using Gainzalgo v2 Alpha\nget access here👉 gainzalgo.com",
+   "bioLink": "https://gainzalgo.com"
   },
   "tiktok:chartwithclyde": {
    "views": 897,
    "videos": 2,
-   "status": "ok"
+   "status": "ok",
+   "bio": "Day Trading Since 2024\nPowered by : GainzAlgo V2 Alpha 📈\n⚠️ Not a Financial Advice ⚠️\nGet Access at gainzalgo.com",
+   "bioLink": "https://gainzalgo.com"
   },
   "tiktok:algojanfx": {
    "views": 2062,
    "videos": 17,
-   "status": "ok"
+   "status": "ok",
+   "bio": "⚠️Not financial advice⚠️\nActive Day Trader 📈\nGet Acess Here ⤵",
+   "bioLink": "https://gainzalgo.com/products/gainzalgo-v2"
   },
   "tiktok:steltrades": {
    "views": 85,
    "videos": 1,
-   "status": "ok"
+   "status": "ok",
+   "bio": "",
+   "bioLink": null
   },
   "tiktok:forexkyoto": {
    "views": 0,
    "videos": 0,
-   "status": "ok"
+   "status": "ok",
+   "bio": "Swing trader \n⚠️ Not A Financial Advice ⚠️\nclick to access 👇🏻",
+   "bioLink": "https://gainzalgo.com/",
+   "days": {},
+   "pinned": []
   },
   "instagram:dyroth.chart": {
    "views": 1803,
@@ -2532,6 +2553,32 @@ window.TRACKER_DATA = {
     ]
    },
    "daysFrom": "2026-09-01"
+  },
+  "tiktok:ai.signals": {
+   "bio": "Buy/Sell Indicator for Tradingview\nEST. 2020",
+   "bioLink": null
+  },
+  "tiktok:antreasmakrhs23": {
+   "bio": "",
+   "bioLink": null
+  },
+  "tiktok:ranzjr16": {
+   "bio": "💹 Stay patient. Stay disciplined.\nTrade with a plan.\nUsing GainzAlgo V2 Alpha 📈📊\nGet here at GainzAlgo.com!",
+   "bioLink": "https://GainzAlgo.com"
+  },
+  "tiktok:idkwhoiam77": {
+   "bio": "",
+   "bioLink": null,
+   "status": "ok",
+   "views": 0,
+   "videos": 0,
+   "days": {},
+   "pinned": []
+  },
+  "tiktok:grey.algo": {
+   "status": "notfound",
+   "views": 0,
+   "videos": 0
   }
  }
 };
