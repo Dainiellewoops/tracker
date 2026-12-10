@@ -432,6 +432,7 @@ function startTracker() {
     var sum = document.getElementById('postSum'); sum.textContent = '';
     var bb = document.createElement('b'); bb.textContent = posted + ' of ' + rows.length;
     sum.appendChild(bb); sum.appendChild(document.createTextNode(' people posted ' + word + ' (' + day + ', Manila time)'));
+    var upd = new Date(D.updatedAt); if (!isNaN(upd)) sum.appendChild(document.createTextNode(' \u00b7 checked ' + upd.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' \u2014 posts after that show at the next update'));
     tb.textContent = '';
     rows.forEach(function (r) {
       var tr = tb.insertRow();
