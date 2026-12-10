@@ -1,5 +1,5 @@
 window.TRACKER_DATA = {
- "updatedAt": "2026-12-10T06:45:00Z",
+ "updatedAt": "2026-12-10T07:59:38Z",
  "accounts": {
   "tiktok:drea_trades1": {
    "views": 912,
@@ -322,16 +322,11 @@ window.TRACKER_DATA = {
     ]
    }
   },
-  "instagram:j.algoz": {
-   "views": 0,
-   "videos": 0,
-   "status": "notfound"
-  },
   "instagram:zhellytrades": {
    "views": 0,
    "videos": 0,
    "status": "ok",
-   "bioLink": "https://gainzalgo.com/gainzalgo-v2",
+   "bioLink": "http://gainzalgo.com/gainzalgo-v2",
    "bio": "trading with purpose 📈\nig & yt: zhellytrades\nI'm using GainzAlgo V2 Alpha\nGet access 👇",
    "pinned": [],
    "days": {}
@@ -429,7 +424,7 @@ window.TRACKER_DATA = {
    "views": 31669,
    "videos": 9,
    "status": "ok",
-   "bioLink": "https://gainzalgo.com/gainzalgo-v2",
+   "bioLink": "http://gainzalgo.com/gainzalgo-v2",
    "bio": "Full-time day trader 🤑\nTT:@amor.trades\nYT:@amor.trades\nI'm using GainzAlgo V2 Alpha\nGet access 👇🏻",
    "pinned": [],
    "days": {
@@ -868,7 +863,7 @@ window.TRACKER_DATA = {
    "views": 1056,
    "videos": 8,
    "status": "ok",
-   "bioLink": "https://gainzalgo.com/gainzalgo-v2",
+   "bioLink": "http://gainzalgo.com/gainzalgo-v2",
    "bio": "Digital creator\nScalp trader since 2020\nTrader • Investor\nNot Financial Advice\nGet Access 👇",
    "pinned": [
     {
@@ -907,7 +902,7 @@ window.TRACKER_DATA = {
    "views": 75312,
    "videos": 24,
    "status": "ok",
-   "bioLink": "https://gainzalgo.com/gainzalgo-v2",
+   "bioLink": "http://gainzalgo.com/gainzalgo-v2",
    "bio": "Full-time day trader👩‍💻📈\n⚠️ NOT FINANCIAL ADVICE! ⚠️\nAi indicator 👇",
    "pinned": [
     {
@@ -990,7 +985,7 @@ window.TRACKER_DATA = {
    "views": 58517,
    "videos": 32,
    "status": "ok",
-   "bioLink": "https://gainzalgo.com/gainzalgo-v2",
+   "bioLink": "http://gainzalgo.com/gainzalgo-v2",
    "bio": "In charts we trust 📊\nTrading using GainzAlgo V2 Alpha\n⚠️ Not Financial Advice ⚠️\nAi indicator 👇",
    "pinned": [
     {
@@ -1138,7 +1133,7 @@ window.TRACKER_DATA = {
    "views": 5028653,
    "videos": 49,
    "status": "ok",
-   "bioLink": "https://gainzalgo.com/gainzalgo-v2",
+   "bioLink": "http://gainzalgo.com/gainzalgo-v2",
    "bio": "Full-time day trader\nTrading using GainzAlgo V2 Alpha\n⚠️Not financial Advice ⚠️\nAI indicator 👇",
    "pinned": [
     {
@@ -1566,7 +1561,7 @@ window.TRACKER_DATA = {
    "views": 25990,
    "videos": 48,
    "status": "ok",
-   "bioLink": "https://simplealgo.io/signals",
+   "bioLink": "https://simplealgo.io/signals?ref=ugc-youtube",
    "bio": "2 years of trading📈\nTikTok: aisukitradess\nIG: Aisuki Tradess\n⚠️Not Financial Advice⚠️\nGet access at⤵️",
    "days": {
     "2026-09-03": [
@@ -1630,7 +1625,7 @@ window.TRACKER_DATA = {
      1
     ],
     "2026-12-02": [
-     2658,
+     2659,
      1
     ],
     "2026-12-07": [
@@ -1641,7 +1636,7 @@ window.TRACKER_DATA = {
    "daysFrom": "2026-09-01"
   },
   "youtube:mirela.trades": {
-   "views": 613,
+   "views": 628,
    "videos": 11,
    "status": "ok",
    "bioLink": "https://gainzalgo.com/gainzalgo-v2",
@@ -1672,15 +1667,15 @@ window.TRACKER_DATA = {
      1
     ],
     "2026-12-03": [
-     97,
+     98,
      2
     ],
     "2026-12-06": [
-     8,
+     9,
      1
     ],
     "2026-12-07": [
-     466,
+     478,
      1
     ]
    },
@@ -1730,17 +1725,17 @@ window.TRACKER_DATA = {
      1
     ],
     "2026-12-08": [
-     1264,
+     1291,
      1
     ]
    },
    "daysFrom": "2026-09-01"
   },
   "youtube:danieltradezzz": {
-   "views": 39894,
-   "videos": 48,
+   "views": 74866,
+   "videos": 53,
    "status": "ok",
-   "bioLink": "https://gainzalgo.com/gainzalgo-v2",
+   "bioLink": "gainzalgo.com/gainzalgo-v2",
    "bio": "I trade with GainzAlgo V2 Alpha\nGet my AI indicator 👇\n⚠️Not financial advice⚠️",
    "days": {
     "2026-09-01": [
@@ -1772,19 +1767,19 @@ window.TRACKER_DATA = {
      1
     ],
     "2026-11-28": [
-     220,
-     1
+     383,
+     2
     ],
     "2026-11-30": [
-     1345,
+     1346,
      1
     ],
     "2026-12-02": [
-     35,
+     36,
      1
     ],
     "2026-12-05": [
-     27,
+     30,
      1
     ],
     "2026-12-08": [
@@ -1792,7 +1787,7 @@ window.TRACKER_DATA = {
      1
     ],
     "2026-12-09": [
-     1,
+     4,
      1
     ]
    },
@@ -1816,7 +1811,7 @@ window.TRACKER_DATA = {
    "views": 6871,
    "videos": 8,
    "status": "ok",
-   "bioLink": "https://gainzalgo.com/gainzalgo-v2",
+   "bioLink": "http://gainzalgo.com/gainzalgo-v2",
    "bio": "yt: tradehezz\nig: heztrades",
    "days": {
     "2026-11-23": [
@@ -1994,7 +1989,7 @@ window.TRACKER_DATA = {
    "views": 7778,
    "videos": 10,
    "status": "ok",
-   "bioLink": "https://gainzalgo.com/gainzalgo-v2",
+   "bioLink": "http://gainzalgo.com/gainzalgo-v2",
    "bio": "Full-time day trader 🤑\nIG & TT: @amor.trades\n\nI'm using GainzAlgo V2 Alpha\nGet access 👇🏻",
    "days": {
     "2026-09-03": [
@@ -2041,11 +2036,11 @@ window.TRACKER_DATA = {
    "daysFrom": "2026-09-01"
   },
   "youtube:ma07_edits": {
-   "views": 223002,
+   "views": 233353,
    "videos": 59,
    "status": "ok",
-   "bioLink": "https://www.tiktok.com/@antreasmakrhs23",
-   "bio": "⚽Football skill channel ⚽\nHello!! I'm Andreas Makris Football creator⚽\n🎥YouTube/ creator\n📱Check out my social media!!\n🔻Instagram (39k+)\n🔻Tik tok\nYou can learn many football skills on this channel! 👍",
+   "bioLink": "https://www.tiktok.com/@antreasmakrhs23?_t=8mrnrG16dKC&_r=1",
+   "bio": "⚽Football skill channel ⚽\n\nHello!! I'm Andreas Makris Football creator⚽\n\n🎥YouTube/  creator \n\n✉️Email for Collab \n \n\n📱Check out my social media!!\n🔻Instagram (39k+)\nhttps://www.instagram.com/makris_10?igsh=MXRobW0xZTluM3VwMw==\n\n🔻Tik tok\nhttps://www.tiktok.com/@antreasmakrhs23?_t=8mrnrG16dKC&_r=1\n\nYou can learn many football skills on this channel!\n👍\n\nSubscribe and turn on the notification button thanks!",
    "days": {},
    "daysFrom": "2026-09-01"
   },
@@ -2068,10 +2063,10 @@ window.TRACKER_DATA = {
    "daysFrom": "2026-09-01"
   },
   "youtube:roz.trades": {
-   "views": 4121068,
+   "views": 4122868,
    "videos": 49,
    "status": "ok",
-   "bioLink": "https://gainzalgo.com/gainzalgo-v2",
+   "bioLink": "gainzalgo.com/gainzalgo-v2",
    "bio": "Daytrader since 2020\nStudent • Trader • Investor\nNot Financial Advice\nGet Access 👇",
    "days": {
     "2026-09-01": [
@@ -2158,10 +2153,10 @@ window.TRACKER_DATA = {
    "daysFrom": "2026-09-01"
   },
   "youtube:michaeltradezz": {
-   "views": 14833,
+   "views": 15053,
    "videos": 32,
    "status": "ok",
-   "bioLink": "https://gainzalgo.com/gainzalgo-v2",
+   "bioLink": "gainzalgo.com/gainzalgo-v2",
    "bio": "Full-time day trader | Since 2022 💻📊\n⚠️ Not financial advice ⚠️\nStart here 👇",
    "days": {
     "2026-11-08": [
@@ -2201,7 +2196,7 @@ window.TRACKER_DATA = {
      1
     ],
     "2026-11-17": [
-     821,
+     822,
      1
     ],
     "2026-11-18": [
@@ -2277,26 +2272,26 @@ window.TRACKER_DATA = {
      1
     ],
     "2026-12-06": [
-     4,
+     5,
      1
     ],
     "2026-12-07": [
-     1323,
+     1324,
      1
     ],
     "2026-12-08": [
-     49,
+     65,
      1
     ],
     "2026-12-09": [
-     824,
+     1208,
      1
     ]
    },
    "daysFrom": "2026-09-01"
   },
   "youtube:ishy_trades": {
-   "views": 18954,
+   "views": 18955,
    "videos": 25,
    "status": "ok",
    "bioLink": "https://gainzalgo.com/gainzalgo-v2",
@@ -2339,7 +2334,7 @@ window.TRACKER_DATA = {
      1
     ],
     "2026-11-12": [
-     2675,
+     2685,
      1
     ],
     "2026-11-13": [
@@ -2375,7 +2370,7 @@ window.TRACKER_DATA = {
      1
     ],
     "2026-11-22": [
-     596,
+     597,
      1
     ],
     "2026-11-25": [
@@ -2453,7 +2448,7 @@ window.TRACKER_DATA = {
    "views": 11,
    "videos": 2,
    "status": "ok",
-   "bioLink": "https://gainzalgo.com/gainzalgo-v2",
+   "bioLink": "gainzalgo.com/gainzalgo-v2",
    "bio": "In charts we trust 📊\n\nTiktok:  yanies.assets\nInstagram: _yaniestrading\n⚠️NOT FINANCIAL ADVICE⚠️\nI’m using Gainzalgo v2 Alpha \nget access here 👇",
    "days": {
     "2026-11-30": [
@@ -2503,7 +2498,7 @@ window.TRACKER_DATA = {
    "daysFrom": "2026-09-01"
   },
   "youtube:marcustrade1": {
-   "views": 51652,
+   "views": 51778,
    "videos": 26,
    "status": "ok",
    "bioLink": "https://gainzalgo.com/charts",
@@ -2570,7 +2565,7 @@ window.TRACKER_DATA = {
      2
     ],
     "2026-12-02": [
-     31100,
+     31191,
      1
     ],
     "2026-12-04": [
@@ -2578,7 +2573,7 @@ window.TRACKER_DATA = {
      1
     ],
     "2026-12-05": [
-     3500,
+     3515,
      1
     ],
     "2026-12-06": [
@@ -2590,7 +2585,7 @@ window.TRACKER_DATA = {
      1
     ],
     "2026-12-09": [
-     20,
+     30,
      1
     ]
    },
