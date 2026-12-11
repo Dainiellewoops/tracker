@@ -30,6 +30,7 @@
   .tile .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
   .tile .v{font:800 30px/1.15 "Inter",system-ui,sans-serif;margin-top:6px;font-variant-numeric:tabular-nums;color:var(--fg)}
   .tile:first-child .v{color:var(--accent);text-shadow:0 0 20px rgba(31,224,138,.4)}
+  .tile .sub{font-size:12px;color:var(--muted);margin-top:4px}
   .tile .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
   .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
   .tools input,.tools select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg)}
@@ -67,6 +68,7 @@
   td a.biolink{border-bottom:none;color:var(--ok)}
   .bio.no{color:var(--bad)}
   td a.biolink.wrong{color:var(--warnc)}
+  .bio.txt{color:var(--warnc)}
   .morelinks{font-size:11px;color:var(--muted,#8a9a90);cursor:help}
   .eyebrow a{color:inherit;text-decoration:none;border-bottom:1px dotted rgba(31,224,138,.6)}
   .eyebrow a:hover{color:#3cf09e}
@@ -200,6 +202,7 @@ function startTracker() {
   function isCorrect(u) { return normLink(u) === CORRECT_LINK; }
   function linksOf(a) { if (Array.isArray(a.bioLinks) && a.bioLinks.length) return a.bioLinks; return a.bioLink ? [a.bioLink] : []; }
   function hasCorrect(a) { return linksOf(a).some(isCorrect); }
+  function textHasCorrect(a) { return typeof a.bio === 'string' && a.bio.toLowerCase().replace(/https?:\/\/(www\.)?/g, '').split(/\s+/).some(function (w) { return isCorrect(w.replace(/[.,!)]+$/, '')); }); }
   function sheetLink(plat, raw) { var m = (window.TRACKER_DATA || {}).sheetLinks || {}; return m[plat + ':' + String(raw || '').trim().toLowerCase()] || null; }
   // ---- Date range ----
   var PERIOD = { key: 'all', from: null, to: null };
@@ -283,13 +286,13 @@ function startTracker() {
   function render(people) {
     var sum = function (k) { return people.reduce(function (s, r) { return s + r[k]; }, 0); };
     var tEl = document.getElementById('tiles'); tEl.textContent = '';
-    [['Total views', sum('total'), null], ['TikTok views', sum('tt'), 'var(--tt)'], ['Instagram views', sum('ig'), 'var(--ig)'], ['YouTube views', sum('yt'), 'var(--yt)'], ['People tracked', people.length, null], ['Correct bio link', 'BIO', null], ['Links not working', 'BROKEN', null]].forEach(function (t) {
+    [['Total views', sum('total'), null], ['TikTok views', sum('tt'), 'var(--tt)'], ['Instagram views', sum('ig'), 'var(--ig)'], ['YouTube views', sum('yt'), 'var(--yt)'], ['People tracked', people.length, null], ['TikTok correct bio link', 'BIO:tiktok', 'var(--tt)'], ['Instagram correct bio link', 'BIO:instagram', 'var(--ig)'], ['YouTube correct bio link', 'BIO:youtube', 'var(--yt)'], ['Links not working', 'BROKEN', null]].forEach(function (t) {
       var c = document.createElement('div'); c.className = 'card tile';
       var k = document.createElement('div'); k.className = 'k';
       if (t[2]) { var d = document.createElement('span'); d.className = 'dot'; d.style.background = t[2]; k.appendChild(d); }
       k.appendChild(document.createTextNode(t[0]));
       var v = document.createElement('div'); v.className = 'v'; if (t[1] === 'BROKEN') { var nb = 0; people.forEach(function (p) { P.forEach(function (x) { var a = p.acc[x[1]]; if (a && a.status === 'notfound') nb++; }); }); v.textContent = String(nb); if (nb) v.style.color = 'var(--bad)'; v.title = nb + ' account links in the sheet point to accounts that don\u2019t exist'; }
-      else if (t[1] === 'BIO') { var withL = 0, checked = 0; people.forEach(function (p) { P.forEach(function (x) { var a = p.acc[x[1]]; if (!a || a.note || a.status === 'notfound' || a.bioLink === undefined) return; checked++; if (hasCorrect(a)) withL++; }); }); v.textContent = withL + ' / ' + checked; v.title = withL + ' of ' + checked + ' checked accounts link to ' + CORRECT_LINK; }
+      else if (String(t[1]).indexOf('BIO:') === 0) { var plat = t[1].slice(4), withL = 0, checked = 0, miss = [], inText = []; people.forEach(function (p) { var a = p.acc[plat]; if (!a || a.note || a.status === 'notfound' || a.bioLink === undefined) return; checked++; if (hasCorrect(a)) withL++; else if (textHasCorrect(a)) inText.push(p.name + ' (@' + a.handle + ')'); else miss.push(p.name + ' (@' + a.handle + ')'); }); v.textContent = withL + ' / ' + checked; if (checked && withL === checked) v.style.color = 'var(--ok)'; v.title = withL + ' of ' + checked + ' checked accounts link to ' + CORRECT_LINK + (inText.length ? '\nLink only written in bio text (not clickable):\n' + inText.join('\n') : '') + (miss.length ? '\nMissing or wrong:\n' + miss.join('\n') : ''); var sub = document.createElement('div'); sub.className = 'sub'; sub.textContent = (inText.length ? inText.length + ' in bio text \u00b7 ' : '') + (miss.length ? miss.length + ' missing or wrong' : (checked ? (inText.length ? 'rest correct' : 'all correct') : 'not checked yet')); c.appendChild(k); c.appendChild(v); c.appendChild(sub); tEl.appendChild(c); return; }
       else { v.textContent = t[0] === 'People tracked' ? fmt(t[1]) : short(t[1]); v.title = fmt(t[1]); }
       c.appendChild(k); c.appendChild(v); tEl.appendChild(c);
     });
@@ -332,7 +335,8 @@ function startTracker() {
         bl.title = (LS.length > 1 ? 'Bio links: ' + LS.join(' , ') + '. ' : '') + (ok ? 'Correct link found in bio.' : 'Should be https://' + CORRECT_LINK);
         b.appendChild(bl);
         if (LS.length > 1) { var more = document.createElement('span'); more.className = 'morelinks'; more.textContent = ' +' + (LS.length - 1) + ' more link' + (LS.length > 2 ? 's' : ''); more.title = LS.join('\n'); b.appendChild(more); }
-      } else if (a.bioLink === null) { b.className = 'bio no'; b.textContent = '\u2717 no bio link'; }
+      } else if (a.bioLink === null && textHasCorrect(a)) { b.className = 'bio txt'; b.textContent = '\u2713 link written in bio (not clickable)'; b.title = 'The correct link is typed in the bio text, but there is no clickable bio link'; }
+      else if (a.bioLink === null) { b.className = 'bio no'; b.textContent = '\u2717 no bio link'; }
       else { b.className = 'bio unk'; b.textContent = 'bio not checked yet'; }
       td.appendChild(b);
       if (typeof a.bio === 'string') {
