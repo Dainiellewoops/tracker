@@ -67,6 +67,7 @@
   td a.biolink{border-bottom:none;color:var(--ok)}
   .bio.no{color:var(--bad)}
   td a.biolink.wrong{color:var(--warnc)}
+  .morelinks{font-size:11px;color:var(--muted,#8a9a90);cursor:help}
   .eyebrow a{color:inherit;text-decoration:none;border-bottom:1px dotted rgba(31,224,138,.6)}
   .eyebrow a:hover{color:#3cf09e}
   .bio.unk{color:var(--muted)}
@@ -197,6 +198,9 @@ function startTracker() {
   var CORRECT_LINK = 'gainzalgo.com/gainzalgo-v2';
   function normLink(u) { return String(u || '').toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split(/[?#]/)[0].replace(/\/+$/, ''); }
   function isCorrect(u) { return normLink(u) === CORRECT_LINK; }
+  function linksOf(a) { if (Array.isArray(a.bioLinks) && a.bioLinks.length) return a.bioLinks; return a.bioLink ? [a.bioLink] : []; }
+  function hasCorrect(a) { return linksOf(a).some(isCorrect); }
+  function sheetLink(plat, raw) { var m = (window.TRACKER_DATA || {}).sheetLinks || {}; return m[plat + ':' + String(raw || '').trim().toLowerCase()] || null; }
   // ---- Date range ----
   var PERIOD = { key: 'all', from: null, to: null };
   function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -258,11 +262,11 @@ function startTracker() {
       var p = { name: name, total: 0, tt: 0, ig: 0, yt: 0, acc: {} };
       P.forEach(function (x) {
         var ci = cols[x[1]];
-        var h = ci >= 0 ? toHandle(r[ci], x[1]) : null;
+        var h = ci >= 0 ? toHandle(sheetLink(x[1], r[ci]) || r[ci], x[1]) : null;
         if (!h) { p.acc[x[1]] = null; return; }
         if (h.note) { p.acc[x[1]] = { note: h.note }; return; }
         var s = A[x[1] + ':' + h.handle.toLowerCase()];
-        var a = { handle: h.handle, url: h.url, status: s ? s.status : 'pending', views: s ? s.views : null, videos: s ? s.videos : null, bioLink: s && Object.prototype.hasOwnProperty.call(s, 'bioLink') ? s.bioLink : undefined, bio: s && typeof s.bio === 'string' ? s.bio : undefined, pinned: s && Array.isArray(s.pinned) ? s.pinned : undefined, days: s && s.days && typeof s.days === 'object' ? s.days : undefined, daysFrom: s ? s.daysFrom : undefined };
+        var a = { handle: h.handle, url: h.url, status: s ? s.status : 'pending', views: s ? s.views : null, videos: s ? s.videos : null, bioLink: s && Object.prototype.hasOwnProperty.call(s, 'bioLink') ? s.bioLink : undefined, bioLinks: s && Array.isArray(s.bioLinks) ? s.bioLinks : undefined, bio: s && typeof s.bio === 'string' ? s.bio : undefined, pinned: s && Array.isArray(s.pinned) ? s.pinned : undefined, days: s && s.days && typeof s.days === 'object' ? s.days : undefined, daysFrom: s ? s.daysFrom : undefined };
         if (PERIOD.key !== 'all' && a.status === 'ok') {
           if (a.days) { var sv = 0, sc = 0; Object.keys(a.days).forEach(function (dd) { if (inRange(dd)) { sv += Number(a.days[dd][0]) || 0; sc += Number(a.days[dd][1]) || 0; } }); a.views = sv; a.videos = sc; a.partial = !!(a.daysFrom && PERIOD.from && PERIOD.from < a.daysFrom); }
           else { a.noDates = true; a.views = null; }
@@ -285,7 +289,7 @@ function startTracker() {
       if (t[2]) { var d = document.createElement('span'); d.className = 'dot'; d.style.background = t[2]; k.appendChild(d); }
       k.appendChild(document.createTextNode(t[0]));
       var v = document.createElement('div'); v.className = 'v'; if (t[1] === 'BROKEN') { var nb = 0; people.forEach(function (p) { P.forEach(function (x) { var a = p.acc[x[1]]; if (a && a.status === 'notfound') nb++; }); }); v.textContent = String(nb); if (nb) v.style.color = 'var(--bad)'; v.title = nb + ' account links in the sheet point to accounts that don\u2019t exist'; }
-      else if (t[1] === 'BIO') { var withL = 0, checked = 0; people.forEach(function (p) { P.forEach(function (x) { var a = p.acc[x[1]]; if (!a || a.note || a.status === 'notfound' || a.bioLink === undefined) return; checked++; if (a.bioLink && isCorrect(a.bioLink)) withL++; }); }); v.textContent = withL + ' / ' + checked; v.title = withL + ' of ' + checked + ' checked accounts link to ' + CORRECT_LINK; }
+      else if (t[1] === 'BIO') { var withL = 0, checked = 0; people.forEach(function (p) { P.forEach(function (x) { var a = p.acc[x[1]]; if (!a || a.note || a.status === 'notfound' || a.bioLink === undefined) return; checked++; if (hasCorrect(a)) withL++; }); }); v.textContent = withL + ' / ' + checked; v.title = withL + ' of ' + checked + ' checked accounts link to ' + CORRECT_LINK; }
       else { v.textContent = t[0] === 'People tracked' ? fmt(t[1]) : short(t[1]); v.title = fmt(t[1]); }
       c.appendChild(k); c.appendChild(v); tEl.appendChild(c);
     });
@@ -316,15 +320,18 @@ function startTracker() {
         return;
       }
       var b = document.createElement('span');
-      if (typeof a.bioLink === 'string' && /^https?:\/\//i.test(a.bioLink)) {
+      var LS = linksOf(a);
+      if (LS.length) {
         b.className = 'bio';
-        var bl = document.createElement('a'); bl.className = 'biolink'; bl.href = a.bioLink; bl.target = '_blank'; bl.rel = 'noopener noreferrer';
-        var shown = a.bioLink.replace(/^https?:\/\/(www\.)?/i, '').split(/[?#]/)[0].replace(/\/$/, '');
-        var ok = isCorrect(a.bioLink);
-        if (!ok) bl.className = 'biolink wrong';
+        var ok = LS.some(isCorrect);
+        var pick = ok ? LS.filter(isCorrect)[0] : LS[0];
+        var bl = document.createElement('a'); bl.className = ok ? 'biolink' : 'biolink wrong'; bl.target = '_blank'; bl.rel = 'noopener noreferrer';
+        bl.href = /^https?:\/\//i.test(pick) ? pick : 'https://' + pick;
+        var shown = pick.replace(/^https?:\/\/(www\.)?/i, '').split(/[?#]/)[0].replace(/\/$/, '');
         bl.textContent = (ok ? '\u2713 ' : '\u26A0 wrong link: ') + (shown.length > 28 ? shown.slice(0, 26) + '\u2026' : shown);
-        bl.title = ok ? 'Correct link in bio: ' + a.bioLink : 'Bio links to ' + a.bioLink + ' \u2014 should be https://' + CORRECT_LINK;
+        bl.title = (LS.length > 1 ? 'Bio links: ' + LS.join(' , ') + '. ' : '') + (ok ? 'Correct link found in bio.' : 'Should be https://' + CORRECT_LINK);
         b.appendChild(bl);
+        if (LS.length > 1) { var more = document.createElement('span'); more.className = 'morelinks'; more.textContent = ' +' + (LS.length - 1) + ' more link' + (LS.length > 2 ? 's' : ''); more.title = LS.join('\n'); b.appendChild(more); }
       } else if (a.bioLink === null) { b.className = 'bio no'; b.textContent = '\u2717 no bio link'; }
       else { b.className = 'bio unk'; b.textContent = 'bio not checked yet'; }
       td.appendChild(b);
