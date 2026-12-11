@@ -69,6 +69,8 @@
   .bio.no{color:var(--bad)}
   td a.biolink.wrong{color:var(--warnc)}
   .bio.txt{color:var(--warnc)}
+  .fol{display:block;font-size:11px;margin-top:2px;white-space:nowrap;color:var(--muted)}
+  .fol.big{color:var(--ok)}
   .morelinks{font-size:11px;color:var(--muted,#8a9a90);cursor:help}
   .eyebrow a{color:inherit;text-decoration:none;border-bottom:1px dotted rgba(31,224,138,.6)}
   .eyebrow a:hover{color:#3cf09e}
@@ -269,7 +271,7 @@ function startTracker() {
         if (!h) { p.acc[x[1]] = null; return; }
         if (h.note) { p.acc[x[1]] = { note: h.note }; return; }
         var s = A[x[1] + ':' + h.handle.toLowerCase()];
-        var a = { handle: h.handle, url: h.url, status: s ? s.status : 'pending', views: s ? s.views : null, videos: s ? s.videos : null, bioLink: s && Object.prototype.hasOwnProperty.call(s, 'bioLink') ? s.bioLink : undefined, bioLinks: s && Array.isArray(s.bioLinks) ? s.bioLinks : undefined, bio: s && typeof s.bio === 'string' ? s.bio : undefined, pinned: s && Array.isArray(s.pinned) ? s.pinned : undefined, days: s && s.days && typeof s.days === 'object' ? s.days : undefined, daysFrom: s ? s.daysFrom : undefined };
+        var a = { handle: h.handle, url: h.url, status: s ? s.status : 'pending', views: s ? s.views : null, videos: s ? s.videos : null, bioLink: s && Object.prototype.hasOwnProperty.call(s, 'bioLink') ? s.bioLink : undefined, bioLinks: s && Array.isArray(s.bioLinks) ? s.bioLinks : undefined, plat: x[1], followers: s && typeof s.followers === 'number' ? s.followers : undefined, bio: s && typeof s.bio === 'string' ? s.bio : undefined, pinned: s && Array.isArray(s.pinned) ? s.pinned : undefined, days: s && s.days && typeof s.days === 'object' ? s.days : undefined, daysFrom: s ? s.daysFrom : undefined };
         if (PERIOD.key !== 'all' && a.status === 'ok') {
           if (a.days) { var sv = 0, sc = 0; Object.keys(a.days).forEach(function (dd) { if (inRange(dd)) { sv += Number(a.days[dd][0]) || 0; sc += Number(a.days[dd][1]) || 0; } }); a.views = sv; a.videos = sc; a.partial = !!(a.daysFrom && PERIOD.from && PERIOD.from < a.daysFrom); }
           else { a.noDates = true; a.views = null; }
@@ -286,12 +288,13 @@ function startTracker() {
   function render(people) {
     var sum = function (k) { return people.reduce(function (s, r) { return s + r[k]; }, 0); };
     var tEl = document.getElementById('tiles'); tEl.textContent = '';
-    [['Total views', sum('total'), null], ['TikTok views', sum('tt'), 'var(--tt)'], ['Instagram views', sum('ig'), 'var(--ig)'], ['YouTube views', sum('yt'), 'var(--yt)'], ['People tracked', people.length, null], ['TikTok correct bio link', 'BIO:tiktok', 'var(--tt)'], ['Instagram correct bio link', 'BIO:instagram', 'var(--ig)'], ['YouTube correct bio link', 'BIO:youtube', 'var(--yt)'], ['Links not working', 'BROKEN', null]].forEach(function (t) {
+    [['Total views', sum('total'), null], ['TikTok views', sum('tt'), 'var(--tt)'], ['Instagram views', sum('ig'), 'var(--ig)'], ['YouTube views', sum('yt'), 'var(--yt)'], ['People tracked', people.length, null], ['TikTok correct bio link', 'BIO:tiktok', 'var(--tt)'], ['Instagram correct bio link', 'BIO:instagram', 'var(--ig)'], ['YouTube correct bio link', 'BIO:youtube', 'var(--yt)'], ['TikTok 1K+ followers', 'FOL', 'var(--tt)'], ['Links not working', 'BROKEN', null]].forEach(function (t) {
       var c = document.createElement('div'); c.className = 'card tile';
       var k = document.createElement('div'); k.className = 'k';
       if (t[2]) { var d = document.createElement('span'); d.className = 'dot'; d.style.background = t[2]; k.appendChild(d); }
       k.appendChild(document.createTextNode(t[0]));
       var v = document.createElement('div'); v.className = 'v'; if (t[1] === 'BROKEN') { var nb = 0; people.forEach(function (p) { P.forEach(function (x) { var a = p.acc[x[1]]; if (a && a.status === 'notfound') nb++; }); }); v.textContent = String(nb); if (nb) v.style.color = 'var(--bad)'; v.title = nb + ' account links in the sheet point to accounts that don\u2019t exist'; }
+      else if (t[1] === 'FOL') { var big = 0, chk = 0, bigNo = [], small = []; people.forEach(function (p) { var a = p.acc.tiktok; if (!a || a.note || a.status === 'notfound' || typeof a.followers !== 'number') return; chk++; if (a.followers >= 1000) { big++; if (!hasCorrect(a)) bigNo.push(p.name + ' (@' + a.handle + ', ' + fmt(a.followers) + ')'); } else small.push(p.name + ' (@' + a.handle + ', ' + fmt(a.followers) + ')'); }); v.textContent = big + ' / ' + chk; v.title = big + ' of ' + chk + ' TikTok accounts have 1,000+ followers (TikTok only allows a clickable bio link from 1,000 followers)' + (bigNo.length ? '\n1K+ but missing the correct link:\n' + bigNo.join('\n') : '') + (small.length ? '\nUnder 1,000:\n' + small.join('\n') : ''); var sub2 = document.createElement('div'); sub2.className = 'sub'; sub2.textContent = bigNo.length ? bigNo.length + ' with 1K+ still missing the link' : (chk ? (big ? 'all 1K+ accounts have the link' : 'none can add a link yet') : 'not checked yet'); c.appendChild(k); c.appendChild(v); c.appendChild(sub2); tEl.appendChild(c); return; }
       else if (String(t[1]).indexOf('BIO:') === 0) { var plat = t[1].slice(4), withL = 0, checked = 0, miss = [], inText = []; people.forEach(function (p) { var a = p.acc[plat]; if (!a || a.note || a.status === 'notfound' || a.bioLink === undefined) return; checked++; if (hasCorrect(a)) withL++; else if (textHasCorrect(a)) inText.push(p.name + ' (@' + a.handle + ')'); else miss.push(p.name + ' (@' + a.handle + ')'); }); v.textContent = withL + ' / ' + checked; if (checked && withL === checked) v.style.color = 'var(--ok)'; v.title = withL + ' of ' + checked + ' checked accounts link to ' + CORRECT_LINK + (inText.length ? '\nLink only written in bio text (not clickable):\n' + inText.join('\n') : '') + (miss.length ? '\nMissing or wrong:\n' + miss.join('\n') : ''); var sub = document.createElement('div'); sub.className = 'sub'; sub.textContent = (inText.length ? inText.length + ' in bio text \u00b7 ' : '') + (miss.length ? miss.length + ' missing or wrong' : (checked ? (inText.length ? 'rest correct' : 'all correct') : 'not checked yet')); c.appendChild(k); c.appendChild(v); c.appendChild(sub); tEl.appendChild(c); return; }
       else { v.textContent = t[0] === 'People tracked' ? fmt(t[1]) : short(t[1]); v.title = fmt(t[1]); }
       c.appendChild(k); c.appendChild(v); tEl.appendChild(c);
@@ -339,6 +342,13 @@ function startTracker() {
       else if (a.bioLink === null) { b.className = 'bio no'; b.textContent = '\u2717 no bio link'; }
       else { b.className = 'bio unk'; b.textContent = 'bio not checked yet'; }
       td.appendChild(b);
+      if (a.plat === 'tiktok' && typeof a.followers === 'number') {
+        var fo = document.createElement('span'); var okF = a.followers >= 1000;
+        fo.className = 'fol ' + (okF ? 'big' : 'small');
+        fo.textContent = '\uD83D\uDC65 ' + fmt(a.followers) + ' followers' + (okF ? ' \u2713 1K+' : ' \u00b7 under 1K');
+        fo.title = okF ? (hasCorrect(a) ? 'Has 1,000+ followers and the correct link' : 'Has 1,000+ followers, so a clickable bio link can be added \u2014 it should be ' + CORRECT_LINK) : 'TikTok only allows a clickable bio link from 1,000 followers (' + fmt(1000 - a.followers) + ' to go)';
+        td.appendChild(fo);
+      }
       if (typeof a.bio === 'string') {
         var dt = document.createElement('details'); dt.className = 'biotext';
         var sm = document.createElement('summary'); sm.textContent = a.bio ? 'show bio' : 'bio is empty';
