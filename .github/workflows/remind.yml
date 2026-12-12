@@ -1,0 +1,23 @@
+name: Discord "didn't post" reminder
+
+on:
+  schedule:
+    # 11:05 PM Manila (15:05 UTC), just after the 11 PM tracker update.
+    - cron: "5 15 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Test only: show the message in the log without posting to Discord"
+        type: boolean
+        default: true
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag people who didn't post
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '0' }}
+        run: python3 remind.py
