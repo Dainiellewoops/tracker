@@ -261,19 +261,37 @@ def main():
         # Bio/pinned table goes to #profile-updates as its own message, edited quietly each hour.
         payload["embeds"] = [e for e in payload["embeds"] if e not in prof]
         ppay = {"username": "GainzAlgo Update", "embeds": prof, "allowed_mentions": {"parse": []}}
-        pmid = open(PROFILE_ID_FILE).read().strip() if os.path.exists(PROFILE_ID_FILE) else ""
-        done = False
-        if pmid:
-            try:
-                call(f"{phook}/messages/{pmid}", "PATCH", ppay); done = True
-                print("Edited profile message", pmid)
-            except urllib.error.HTTPError as e:
-                if e.code != 404:
-                    raise
-        if not done:
+        # File holds: message id, then the time of the last @everyone ping (unix seconds).
+        saved = open(PROFILE_ID_FILE).read().split() if os.path.exists(PROFILE_ID_FILE) else []
+        pmid = saved[0] if saved else ""
+        last_ping = float(saved[1]) if len(saved) > 1 else 0.0
+        now_ts = datetime.now(timezone.utc).timestamp()
+        if now_ts - last_ping >= 5.75 * 3600:
+            # Every ~6 hours: post a fresh copy with @everyone (edits never ping).
+            if pmid:
+                try:
+                    call(f"{phook}/messages/{pmid}", "DELETE")
+                except urllib.error.HTTPError as e:
+                    if e.code != 404:
+                        raise
+            ppay["content"] = "@everyone"
+            ppay["allowed_mentions"] = {"parse": ["everyone"]}
             m = call(phook + "?wait=true", "POST", ppay)
-            open(PROFILE_ID_FILE, "w").write(m["id"] + "\n")
-            print("Posted new profile message", m["id"])
+            open(PROFILE_ID_FILE, "w").write(f"{m['id']}\n{int(now_ts)}\n")
+            print("Posted profile message with @everyone", m["id"])
+        else:
+            done = False
+            if pmid:
+                try:
+                    call(f"{phook}/messages/{pmid}", "PATCH", ppay); done = True
+                    print("Edited profile message", pmid)
+                except urllib.error.HTTPError as e:
+                    if e.code != 404:
+                        raise
+            if not done:
+                m = call(phook + "?wait=true", "POST", ppay)
+                open(PROFILE_ID_FILE, "w").write(f"{m['id']}\n{int(last_ping)}\n")
+                print("Posted new profile message", m["id"])
 
     if os.environ.get("PROFILE_ONLY") == "1":
         return
