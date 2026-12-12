@@ -107,22 +107,21 @@ def build(rows, data):
                        "week": week, "month": month})
     people.sort(key=lambda p: (-p["streak"], -p["month"], p["today"] != "y", p["name"].lower()))
 
-    # Monospace table (code block) so the columns line up in Discord.
-    mark = {"y": "✓", "n": "✗", "-": "-", "!": "!", "?": "?"}
+    # Order: most platforms posted today first, then days posted this month.
+    people.sort(key=lambda p: (-sum(v == "y" for v in p["plats"].values()), -p["month"], p["name"].lower()))
+    mark = {"y": "✅", "n": "❌", "-": "➖", "!": "⚠️", "?": "❔"}
     W = 14
-    head = f"{'#':<3} {'NAME':<{W}} {'TT':<3} {'IG':<3} {'YT':<3} STREAK"
-    lines, rank, prev = [head, "-" * len(head)], 0, None
+    head = f"{'#':<3} {'NAME':<{W}} TT  IG  YT"
+    lines, rank, prev = [head], 0, None
     for i, p in enumerate(people):
-        key = (p["streak"], p["month"])
+        key = (sum(v == "y" for v in p["plats"].values()), p["month"])
         if key != prev:
             rank, prev = i + 1, key
         name = p["name"] if len(p["name"]) <= W else p["name"][:W - 1] + "…"
         pl = [mark[p["plats"][x]] for x in remind.PLATS]
-        streak = f"{p['streak']}" if p["streak"] else ""
-        lines.append(f"{rank:<3} {name:<{W}} {pl[0]:<3} {pl[1]:<3} {pl[2]:<3} {streak}".rstrip())
+        lines.append(f"{rank:<3} {name:<{W}} {pl[0]}  {pl[1]}  {pl[2]}")
 
     posted = sum(p["today"] == "y" for p in people)
-    best = people[0] if people and people[0]["streak"] else None
     # Embed description limit is 4096; split into extra embeds if needed.
     chunks, cur = [], ""
     for ln in lines:
@@ -143,11 +142,10 @@ def build(rows, data):
             e["title"] = f"🏆 Posting Leaderboard — {now.strftime('%b %d')}"
             e["url"] = BOARD_URL
             e["description"] = (f"**{posted} / {len(people)}** posted today"
-                                + (f" · longest streak: **{best['name']}** 🔥 {best['streak']}" if best else "")
                                 + "\n"
                                 + c)
         if i == len(chunks) - 1:
-            e["description"] += "\n-# ✓ posted today · ✗ not yet · - no account · ! link not working · STREAK = days in a row"
+            e["description"] += "\n-# ✅ posted today · ❌ not yet · ➖ no account · ⚠️ link not working"
             e["footer"] = {"text": f"Updates every hour · last checked {upd_txt} (Manila)"}
         embeds.append(e)
     return {"username": "Posted Today?", "embeds": embeds, "allowed_mentions": {"parse": []}}
