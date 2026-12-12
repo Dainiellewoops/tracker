@@ -41,6 +41,28 @@ def accounts_for(row, cols, data):
     return out
 
 
+def platform_today(row, cols, data, day):
+    """Per-platform status for today: y posted, n not yet, - no account, ! link broken, ? unknown."""
+    accs, links = data.get("accounts", {}), data.get("sheetLinks", {})
+    out = {}
+    for plat in remind.PLATS:
+        ci = cols[plat]
+        raw = row[ci] if 0 <= ci < len(row) else ""
+        h = remind.to_handle(links.get(f"{plat}:{str(raw).strip().lower()}") or raw, plat)
+        if not h or "note" in h:
+            out[plat] = "-"; continue
+        a = accs.get(f"{plat}:{h['handle'].lower()}")
+        if not a or not isinstance(a.get("days"), dict) and a.get("status") != "notfound":
+            out[plat] = "?"; continue
+        if a.get("status") == "notfound":
+            out[plat] = "!"; continue
+        if plat == "youtube" and a.get("daysFrom") and day < a["daysFrom"]:
+            out[plat] = "?"; continue
+        b = a["days"].get(day)
+        out[plat] = "y" if b and b[1] > 0 else "n"
+    return out
+
+
 def person_day(accs, day):
     known = False
     for plat, a in accs:
@@ -79,12 +101,14 @@ def build(rows, data):
                 break
         week = [person_day(accs, day_key(now, o)) for o in range(6, -1, -1)]
         month = sum(person_day(accs, day_key(now, o)) == "y" for o in range(dom))
+        plats = platform_today(r, cols, data, today)
         tag = remind.discord_mention(r[c_disc]) if 0 <= c_disc < len(r) else None
-        people.append({"name": name, "tag": tag, "today": t, "streak": streak,
+        people.append({"name": name, "tag": tag, "today": t, "plats": plats, "streak": streak,
                        "week": week, "month": month})
     people.sort(key=lambda p: (-p["streak"], -p["month"], p["today"] != "y", p["name"].lower()))
 
-    st = {"y": "✅ Posted", "n": "❌ Not yet", "u": "❔ Unknown"}
+    mark = {"y": "✅", "n": "❌", "-": "➖", "!": "⚠️", "?": "❔"}
+    short = {"tiktok": "TikTok", "instagram": "IG", "youtube": "YT"}
     lines, rank, prev = [], 0, None
     for i, p in enumerate(people):
         key = (p["streak"], p["month"])
@@ -93,7 +117,8 @@ def build(rows, data):
         medal = {1: "🥇", 2: "🥈", 3: "🥉"}.get(rank, f"#{rank}")
         who = p["tag"] or f"**{p['name']}**"
         streak = f" · 🔥 {p['streak']}" if p["streak"] else ""
-        lines.append(f"{medal} {who} — {st[p['today']]}{streak}")
+        plat_txt = "  ·  ".join(f"{short[x]} {mark[p['plats'][x]]}" for x in remind.PLATS)
+        lines.append(f"{medal} {who}{streak}\n　{plat_txt}")
 
     posted = sum(p["today"] == "y" for p in people)
     best = people[0] if people and people[0]["streak"] else None
@@ -117,7 +142,7 @@ def build(rows, data):
             e["url"] = BOARD_URL
             e["description"] = (f"**{posted} / {len(people)}** posted today"
                                 + (f" · longest streak: **{best['name']}** 🔥 {best['streak']}" if best else "")
-                                + "\n-# 🔥 = days in a row posted\n\n"
+                                + "\n-# ✅ posted today · ❌ not yet · ➖ no account · ⚠️ link not working · 🔥 days in a row\n\n"
                                 + c)
         if i == len(chunks) - 1:
             e["footer"] = {"text": f"Updates every hour · last checked {upd_txt} (Manila)"}
