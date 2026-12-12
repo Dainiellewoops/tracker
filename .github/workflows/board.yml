@@ -25,12 +25,12 @@ jobs:
           DISCORD_BOARD_WEBHOOK: ${{ secrets.DISCORD_BOARD_WEBHOOK }}
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
         run: python3 board.py
-      - name: Remember the message id (first run only)
+      - name: Remember the new message id
         run: |
           if [ -n "$(git status --porcelain .board_message_id)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add .board_message_id
-            git commit -m "Save Discord leaderboard message id"
+            git commit -m "Save Discord leaderboard message id [skip ci]"
             git pull --rebase origin main && git push
           fi

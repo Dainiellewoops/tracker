@@ -7,7 +7,7 @@ Env vars:
   DISCORD_BOARD_WEBHOOK  webhook for the leaderboard channel (falls back to DISCORD_WEBHOOK)
   DRY_RUN=1              print instead of sending
   SHEET_FILE             local CSV instead of the Google Sheet (testing)
-The message id is kept in .board_message_id so the same message is edited each time.
+Each run deletes the previous leaderboard (id in .board_message_id) and posts a new one with @everyone.
 """
 import csv, io, json, os, sys, urllib.error, urllib.request
 from datetime import datetime, timedelta, timezone
@@ -148,7 +148,7 @@ def build(rows, data):
             e["description"] += "\n-# ✅ posted today · ❌ not yet · ➖ no account · ⚠️ link not working"
             e["footer"] = {"text": f"Updates every hour · last checked {upd_txt} (Manila)"}
         embeds.append(e)
-    return {"username": "Posted Today?", "embeds": embeds, "allowed_mentions": {"parse": []}}
+    return {"username": "GainzAlgo Update", "content": "@everyone", "embeds": embeds, "allowed_mentions": {"parse": ["everyone"]}}
 
 
 def call(url, method, payload=None):
@@ -175,16 +175,15 @@ def main():
     if not hook:
         sys.exit("No webhook secret set (DISCORD_BOARD_WEBHOOK or DISCORD_WEBHOOK).")
     hook = hook.split("?")[0]
+    # Editing never pings, so each update deletes the old leaderboard and posts a new one with @everyone.
     mid = open(ID_FILE).read().strip() if os.path.exists(ID_FILE) else ""
     if mid:
         try:
-            call(f"{hook}/messages/{mid}", "PATCH", payload)
-            print("Edited leaderboard message", mid)
-            return
+            call(f"{hook}/messages/{mid}", "DELETE")
+            print("Deleted old leaderboard message", mid)
         except urllib.error.HTTPError as e:
             if e.code != 404:
                 raise
-            print("Old leaderboard message is gone; posting a new one.")
     msg = call(hook + "?wait=true", "POST", payload)
     open(ID_FILE, "w").write(msg["id"] + "\n")
     print("Posted new leaderboard message", msg["id"])

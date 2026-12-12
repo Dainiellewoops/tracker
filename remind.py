@@ -134,7 +134,7 @@ def build_message(rows, data, day):
 
 
 def send(webhook, text):
-    body = json.dumps({"content": text, "username": "Posted Today?",
+    body = json.dumps({"content": text, "username": "GainzAlgo Update",
                        "allowed_mentions": {"parse": ["users"]}}).encode()
     req = urllib.request.Request(webhook, data=body, method="POST",
                                  headers={"Content-Type": "application/json",
