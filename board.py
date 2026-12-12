@@ -84,18 +84,16 @@ def build(rows, data):
                        "week": week, "month": month})
     people.sort(key=lambda p: (-p["streak"], -p["month"], p["today"] != "y", p["name"].lower()))
 
-    sq = {"y": "🟩", "n": "🟥", "u": "⬛"}
-    st = {"y": "✅", "n": "❌", "u": "❔"}
+    st = {"y": "✅ Posted", "n": "❌ Not yet", "u": "❔ Unknown"}
     lines, rank, prev = [], 0, None
     for i, p in enumerate(people):
         key = (p["streak"], p["month"])
         if key != prev:
             rank, prev = i + 1, key
-        medal = {1: "🥇", 2: "🥈", 3: "🥉"}.get(rank, f"`#{rank:<2}`")
+        medal = {1: "🥇", 2: "🥈", 3: "🥉"}.get(rank, f"#{rank}")
         who = p["tag"] or f"**{p['name']}**"
-        fire = f"🔥 **{p['streak']}**" if p["streak"] >= 3 else f"{p['streak']}d"
-        keep = " ⏳" if p["streak"] and p["today"] == "n" else ""
-        lines.append(f"{medal} {st[p['today']]} {who} · {fire}{keep} · {''.join(sq[x] for x in p['week'])} · {p['month']}/{dom}")
+        streak = f" · 🔥 {p['streak']}" if p["streak"] else ""
+        lines.append(f"{medal} {who} — {st[p['today']]}{streak}")
 
     posted = sum(p["today"] == "y" for p in people)
     best = people[0] if people and people[0]["streak"] else None
@@ -119,7 +117,7 @@ def build(rows, data):
             e["url"] = BOARD_URL
             e["description"] = (f"**{posted} / {len(people)}** posted today"
                                 + (f" · longest streak: **{best['name']}** 🔥 {best['streak']}" if best else "")
-                                + "\n-# ✅ posted today · ❌ not yet · 🔥 streak · ⏳ post today to keep it · last 7 days 🟩/🟥 · days this month\n\n"
+                                + "\n-# 🔥 = days in a row posted\n\n"
                                 + c)
         if i == len(chunks) - 1:
             e["footer"] = {"text": f"Updates every hour · last checked {upd_txt} (Manila)"}
