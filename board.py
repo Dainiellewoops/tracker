@@ -107,28 +107,30 @@ def build(rows, data):
                        "week": week, "month": month})
     people.sort(key=lambda p: (-p["streak"], -p["month"], p["today"] != "y", p["name"].lower()))
 
-    mark = {"y": "✅", "n": "❌", "-": "➖", "!": "⚠️", "?": "❔"}
-    short = {"tiktok": "TikTok", "instagram": "IG", "youtube": "YT"}
-    lines, rank, prev = [], 0, None
+    # Monospace table (code block) so the columns line up in Discord.
+    mark = {"y": "✓", "n": "✗", "-": "-", "!": "!", "?": "?"}
+    W = 14
+    head = f"{'#':<3} {'NAME':<{W}} {'TT':<3} {'IG':<3} {'YT':<3} STREAK"
+    lines, rank, prev = [head, "-" * len(head)], 0, None
     for i, p in enumerate(people):
         key = (p["streak"], p["month"])
         if key != prev:
             rank, prev = i + 1, key
-        medal = {1: "🥇", 2: "🥈", 3: "🥉"}.get(rank, f"#{rank}")
-        who = p["tag"] or f"**{p['name']}**"
-        streak = f" · 🔥 {p['streak']}" if p["streak"] else ""
-        plat_txt = "  ·  ".join(f"{short[x]} {mark[p['plats'][x]]}" for x in remind.PLATS)
-        lines.append(f"{medal} {who}{streak}\n　{plat_txt}")
+        name = p["name"] if len(p["name"]) <= W else p["name"][:W - 1] + "…"
+        pl = [mark[p["plats"][x]] for x in remind.PLATS]
+        streak = f"{p['streak']}" if p["streak"] else ""
+        lines.append(f"{rank:<3} {name:<{W}} {pl[0]:<3} {pl[1]:<3} {pl[2]:<3} {streak}".rstrip())
 
     posted = sum(p["today"] == "y" for p in people)
     best = people[0] if people and people[0]["streak"] else None
     # Embed description limit is 4096; split into extra embeds if needed.
     chunks, cur = [], ""
     for ln in lines:
-        if len(cur) + len(ln) + 1 > 3900:
+        if len(cur) + len(ln) + 1 > 3700:
             chunks.append(cur); cur = ""
         cur += ln + "\n"
-    chunks.append(cur or "No one on the sheet yet.")
+    chunks.append(cur)
+    chunks = ["```\n" + c + "```" for c in chunks]
     upd = data.get("updatedAt", "")
     try:
         upd_txt = (datetime.fromisoformat(upd.replace("Z", "+00:00")) + timedelta(hours=8)).strftime("%b %d, %I:%M %p").replace(" 0", " ")
@@ -142,9 +144,10 @@ def build(rows, data):
             e["url"] = BOARD_URL
             e["description"] = (f"**{posted} / {len(people)}** posted today"
                                 + (f" · longest streak: **{best['name']}** 🔥 {best['streak']}" if best else "")
-                                + "\n-# ✅ posted today · ❌ not yet · ➖ no account · ⚠️ link not working · 🔥 days in a row\n\n"
+                                + "\n"
                                 + c)
         if i == len(chunks) - 1:
+            e["description"] += "\n-# ✓ posted today · ✗ not yet · - no account · ! link not working · STREAK = days in a row"
             e["footer"] = {"text": f"Updates every hour · last checked {upd_txt} (Manila)"}
         embeds.append(e)
     return {"username": "Posted Today?", "embeds": embeds, "allowed_mentions": {"parse": []}}
