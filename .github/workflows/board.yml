@@ -1,0 +1,36 @@
+name: Discord leaderboard
+
+on:
+  push:
+    branches: [main]
+    paths: [data.js]          # runs right after each hourly tracker update
+  schedule:
+    - cron: "10 16 * * *"     # 12:10 AM Manila: start the new day even if no update came
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: discord-board
+  cancel-in-progress: false
+
+jobs:
+  board:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update the leaderboard message
+        env:
+          DISCORD_BOARD_WEBHOOK: ${{ secrets.DISCORD_BOARD_WEBHOOK }}
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        run: python3 board.py
+      - name: Remember the message id (first run only)
+        run: |
+          if [ -n "$(git status --porcelain .board_message_id)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add .board_message_id
+            git commit -m "Save Discord leaderboard message id"
+            git pull --rebase origin main && git push
+          fi
