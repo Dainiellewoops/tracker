@@ -7,6 +7,11 @@ on:
   schedule:
     - cron: "10 16 * * *"     # 12:10 AM Manila: start the new day even if no update came
   workflow_dispatch:
+    inputs:
+      profile_only:
+        description: "Only update #profile-updates (no @everyone leaderboard post)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -25,6 +30,7 @@ jobs:
           DISCORD_BOARD_WEBHOOK: ${{ secrets.DISCORD_BOARD_WEBHOOK }}
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
           DISCORD_PROFILE_WEBHOOK: ${{ secrets.DISCORD_PROFILE_WEBHOOK }}
+          PROFILE_ONLY: ${{ inputs.profile_only && '1' || '0' }}
         run: python3 board.py
       - name: Remember the new message id
         run: |

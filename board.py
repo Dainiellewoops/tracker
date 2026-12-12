@@ -275,6 +275,8 @@ def main():
             open(PROFILE_ID_FILE, "w").write(m["id"] + "\n")
             print("Posted new profile message", m["id"])
 
+    if os.environ.get("PROFILE_ONLY") == "1":
+        return
     # Editing never pings, so each update deletes the old leaderboard and posts a new one with @everyone.
     mid = open(ID_FILE).read().strip() if os.path.exists(ID_FILE) else ""
     if mid:
