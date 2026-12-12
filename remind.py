@@ -19,6 +19,7 @@ from urllib.parse import urlparse
 SHEET_CSV = ("https://docs.google.com/spreadsheets/d/"
              "1ZbFSFi7BgEX57UyRQGs683OmTdAyy8zFkplp_2gntoA/gviz/tq?tqx=out:csv&gid=0")
 PLATS = ["tiktok", "instagram", "youtube"]
+BOARD_URL = "https://dainiellewoops.github.io/tracker/#leaderboard"
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -114,7 +115,7 @@ def build_message(rows, data, day):
             missing.append((name, tag))
     missing.sort(key=lambda x: x[0].lower())
     if not missing:
-        return [f"✅ Everyone on the tracker posted today ({day}). Nice work!"]
+        return [f"✅ Everyone on the tracker posted today ({day}). Nice work!\n🏆 Leaderboard: <{BOARD_URL}>"]
     tags = [t if t else f"**{n}**" for n, t in missing]
     head = (f"⏰ **Last call!** {len(missing)} of {total} haven't posted today ({day}, Manila time).\n"
             f"Post on TikTok, Instagram or YouTube before midnight:\n")
@@ -128,6 +129,7 @@ def build_message(rows, data, day):
     no_id = [n for n, t in missing if not t]
     if no_id:
         msgs[-1] += f"\n-# No Discord ID in the sheet yet for: {', '.join(no_id)}"
+    msgs[-1] += f"\n🏆 Check your streak: <{BOARD_URL}>"
     return msgs
 
 

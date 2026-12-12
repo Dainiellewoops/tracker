@@ -101,6 +101,31 @@
   .pchip.no{background:rgba(255,77,94,.10);color:var(--bad);border:1px solid rgba(255,77,94,.35)}
   .pchip.unk{background:transparent;color:var(--muted);border:1px dashed var(--line);font-weight:500}
   .pchip small{font-weight:500;opacity:.85}
+  .tabs{display:flex;gap:6px;margin:14px 0 4px;border-bottom:1px solid var(--line)}
+  .tabs button{font:inherit;font-weight:700;background:none;border:none;color:var(--muted);padding:10px 16px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tabs button:hover{color:var(--fg)}
+  .tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
+  .lb .ph{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .lb h2{font:800 18px/1.2 "Inter",system-ui,sans-serif;margin:0}
+  .lb h2 .g{color:var(--accent)}
+  .lbstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+  .lbstats div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel)}
+  .lbstats b{display:block;font:800 22px/1.2 "Inter",system-ui,sans-serif;color:var(--accent)}
+  .lbstats span{font-size:12px;color:var(--muted)}
+  .rank{font-weight:800;font-size:16px;width:44px}
+  .streak{font-weight:800;white-space:nowrap}
+  .streak.hot{color:#ffb020}
+  .streak small{display:block;font-weight:500;font-size:11px;color:var(--muted)}
+  .week{display:flex;gap:4px}
+  .week i{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:700}
+  .week i.y{background:rgba(31,224,138,.18);color:var(--accent);border:1px solid rgba(31,224,138,.45)}
+  .week i.n{background:rgba(255,77,94,.08);color:var(--bad);border:1px solid rgba(255,77,94,.3)}
+  .week i.u{border:1px dashed var(--line);color:var(--muted)}
+  .weekhdr{display:flex;gap:4px}
+  .weekhdr span{width:22px;text-align:center}
+  .mbar{height:6px;border-radius:3px;background:#1a241e;margin-top:4px;min-width:90px;overflow:hidden}
+  .mbar span{display:block;height:100%;background:var(--accent)}
+  tr.me td{background:rgba(31,224,138,.08)}
   .foot{color:var(--muted);font-size:12px;margin-top:18px}
   .err{background:var(--panel);border:1px solid var(--bad);color:var(--bad);padding:14px;border-radius:10px}
 </style>
@@ -118,6 +143,11 @@
   </header>
   <p class="sub" id="sub">Loading the list from the sheet…</p>
 
+  <nav class="tabs" role="tablist">
+    <button type="button" id="tabViews" class="on" onclick="showTab('views')">📊 Views</button>
+    <button type="button" id="tabBoard" onclick="showTab('board')">🏆 Leaderboard</button>
+  </nav>
+  <div id="viewsTab">
   <div class="tiles" id="tiles"></div>
 
   <div class="card">
@@ -176,6 +206,26 @@
         <thead><tr><th>Name</th><th>TikTok</th><th>Instagram</th><th>YouTube</th><th>Overall</th></tr></thead>
         <tbody id="postedRows"></tbody>
       </table>
+    </div>
+  </div>
+
+  </div>
+
+  <div id="boardTab" hidden>
+    <div class="card lb">
+      <div class="ph">
+        <h2>Posting <span class="g">Leaderboard</span></h2>
+        <input id="lbq" type="search" placeholder="Find your name…" aria-label="Find your name" style="font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg)">
+        <span class="psum" id="lbSum"></span>
+      </div>
+      <div class="lbstats" id="lbStats"></div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>#</th><th>Name</th><th>Today</th><th>Streak</th><th id="lbWeekHdr">Last 7 days</th><th>This month</th></tr></thead>
+          <tbody id="lbRows"></tbody>
+        </table>
+      </div>
+      <p class="foot">Ranked by current posting streak, then days posted this month. A day counts if you posted on TikTok, Instagram <i>or</i> YouTube (Manila time). If you haven’t posted yet today your streak is kept until midnight — post to keep it going. Status updates every hour.</p>
     </div>
   </div>
 
@@ -419,8 +469,72 @@ function startTracker() {
     draw();
     window.__people = people;
     renderPosted(people);
+    renderBoard(people);
   }
 
+
+  // ---- Leaderboard ----
+  function dayKey(off) { return manilaDay(off); }
+  function personDay(p, day) {
+    var known = false;
+    for (var i = 0; i < P.length; i++) {
+      var a = p.acc[P[i][1]];
+      if (!a || a.note || a.status === 'notfound' || !a.days) continue;
+      if (P[i][1] === 'youtube' && a.daysFrom && day < a.daysFrom) continue;
+      known = true;
+      var b = a.days[day]; if (b && b[1] > 0) return 'y';
+    }
+    return known ? 'n' : 'u';
+  }
+  function renderBoard(people) {
+    var tb = document.getElementById('lbRows'); if (!tb) return;
+    var today = dayKey(0), dom = Number(today.slice(8, 10));
+    var rows = people.map(function (p) {
+      var t = personDay(p, today), streak = 0, start = t === 'y' ? 0 : 1;
+      for (var o = start; o < 120; o++) { if (personDay(p, dayKey(o)) === 'y') streak++; else break; }
+      var week = []; for (var w = 6; w >= 0; w--) week.push(personDay(p, dayKey(w)));
+      var month = 0; for (var m = 0; m < dom; m++) if (personDay(p, dayKey(m)) === 'y') month++;
+      return { name: p.name, today: t, streak: streak, week: week, month: month };
+    });
+    rows.sort(function (a, b) { return b.streak - a.streak || b.month - a.month || (a.today === 'y' ? -1 : 0) - (b.today === 'y' ? -1 : 0) || a.name.localeCompare(b.name); });
+    var posted = rows.filter(function (r) { return r.today === 'y'; }).length;
+    var best = rows[0];
+    var avg = rows.length ? Math.round(rows.reduce(function (s, r) { return s + r.month; }, 0) / rows.length * 10) / 10 : 0;
+    var st = document.getElementById('lbStats'); st.textContent = '';
+    [[posted + ' / ' + rows.length, 'posted today'], [best && best.streak ? best.streak + ' 🔥' : '—', 'longest streak' + (best && best.streak ? ' · ' + best.name : '')], [avg + ' / ' + dom, 'avg days posted this month']].forEach(function (x) {
+      var d = document.createElement('div'); var b = document.createElement('b'); b.textContent = x[0]; var sp = document.createElement('span'); sp.textContent = x[1]; d.appendChild(b); d.appendChild(sp); st.appendChild(d);
+    });
+    var upd = new Date(D.updatedAt);
+    document.getElementById('lbSum').textContent = today + ' (Manila)' + (isNaN(upd) ? '' : ' · checked ' + upd.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }));
+    var hdr = document.getElementById('lbWeekHdr'); hdr.textContent = '';
+    var wh = document.createElement('div'); wh.className = 'weekhdr';
+    for (var w = 6; w >= 0; w--) { var sp = document.createElement('span'); var k = dayKey(w); sp.textContent = w === 0 ? 'Tdy' : new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10)).toLocaleDateString('en-US', { weekday: 'short' }).slice(0, 2); wh.appendChild(sp); }
+    hdr.appendChild(wh);
+    function draw() {
+      var q = (document.getElementById('lbq').value || '').trim().toLowerCase();
+      tb.textContent = '';
+      var rank = 0, prev = null;
+      rows.forEach(function (r, i) {
+        var key = r.streak + ':' + r.month; if (key !== prev) { rank = i + 1; prev = key; }
+        var tr = tb.insertRow(); if (q && r.name.toLowerCase().indexOf(q) >= 0) tr.className = 'me';
+        var c0 = tr.insertCell(); c0.className = 'rank'; c0.textContent = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : '#' + rank;
+        var c1 = tr.insertCell(); c1.className = 'name'; c1.textContent = r.name;
+        var c2 = tr.insertCell(); var ch = document.createElement('span');
+        ch.className = 'pchip ' + (r.today === 'y' ? 'yes' : r.today === 'n' ? 'no' : 'unk');
+        ch.textContent = r.today === 'y' ? '✓ Posted' : r.today === 'n' ? '✗ Not yet' : 'unknown'; c2.appendChild(ch);
+        var c3 = tr.insertCell(); c3.className = 'streak' + (r.streak >= 3 ? ' hot' : '');
+        c3.textContent = r.streak ? r.streak + (r.streak === 1 ? ' day' : ' days') + (r.streak >= 3 ? ' 🔥' : '') : '0';
+        if (r.streak && r.today === 'n') { var sm = document.createElement('small'); sm.textContent = 'post today to keep it'; c3.appendChild(sm); }
+        var c4 = tr.insertCell(); var wk = document.createElement('div'); wk.className = 'week';
+        r.week.forEach(function (v, j) { var it = document.createElement('i'); it.className = v; it.textContent = v === 'y' ? '✓' : v === 'n' ? '✗' : '?'; it.title = dayKey(6 - j); wk.appendChild(it); });
+        c4.appendChild(wk);
+        var c5 = tr.insertCell(); c5.textContent = r.month + ' / ' + dom + ' days';
+        var mb = document.createElement('div'); mb.className = 'mbar'; var ms = document.createElement('span'); ms.style.width = Math.round(r.month / dom * 100) + '%'; mb.appendChild(ms); c5.appendChild(mb);
+      });
+    }
+    document.getElementById('lbq').oninput = function () { draw(); var m = tb.querySelector('tr.me'); if (m) m.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+    draw();
+  }
   // ---- Posted today? ----
   function manilaDay(offset) {
     var d = new Date(Date.now() - (offset || 0) * 86400000);
@@ -522,6 +636,17 @@ function startTracker() {
   s.onload = s.onerror = startTracker;
   document.head.appendChild(s);
 })();
+</script>
+<script>
+function showTab(t) {
+  var b = t === 'board';
+  document.getElementById('viewsTab').hidden = b;
+  document.getElementById('boardTab').hidden = !b;
+  document.getElementById('tabViews').className = b ? '' : 'on';
+  document.getElementById('tabBoard').className = b ? 'on' : '';
+  if (location.hash !== (b ? '#leaderboard' : '')) history.replaceState(null, '', b ? '#leaderboard' : location.pathname + location.search);
+}
+document.addEventListener('DOMContentLoaded', function () { if (location.hash === '#leaderboard') showTab('board'); });
 </script>
 </body>
 </html>
