@@ -9,7 +9,7 @@ Env vars:
   SHEET_FILE             local CSV instead of the Google Sheet (testing)
 Each run deletes the previous leaderboard (id in .board_message_id) and posts a new one with @everyone.
 """
-import csv, io, json, os, sys, urllib.error, urllib.request
+import csv, io, json, os, re, sys, urllib.error, urllib.request
 from datetime import datetime, timedelta, timezone
 import remind
 
@@ -39,6 +39,56 @@ def accounts_for(row, cols, data):
         if a and a.get("status") != "notfound" and isinstance(a.get("days"), dict):
             out.append((plat, a))
     return out
+
+
+CORRECT_LINK = "gainzalgo.com/gainzalgo-v2"
+
+
+def norm_link(u):
+    u = str(u or "").lower()
+    u = re.sub(r"^https?://", "", u)
+    u = re.sub(r"^www\.", "", u)
+    return re.split(r"[?#]", u)[0].rstrip("/")
+
+
+def profile_status(row, cols, data):
+    """Bio link + pinned status per platform.
+    bio: ok correct link · txt link only written in bio text · wrong other link · no no link
+         - no account · ! account not found · ? not checked yet
+    pin: y has pinned video · n none · - no account / not applicable · ? not checked"""
+    accs, links = data.get("accounts", {}), data.get("sheetLinks", {})
+    bio, pin = {}, {}
+    for plat in remind.PLATS:
+        ci = cols[plat]
+        raw = row[ci] if 0 <= ci < len(row) else ""
+        h = remind.to_handle(links.get(f"{plat}:{str(raw).strip().lower()}") or raw, plat)
+        if not h or "note" in h:
+            bio[plat] = pin[plat] = "-"; continue
+        a = accs.get(f"{plat}:{h['handle'].lower()}")
+        if not a:
+            bio[plat] = pin[plat] = "?"; continue
+        if a.get("status") == "notfound":
+            bio[plat] = pin[plat] = "!"; continue
+        if "bioLink" not in a:
+            bio[plat] = "?"
+        else:
+            ls = a.get("bioLinks") or ([a["bioLink"]] if a.get("bioLink") else [])
+            words = [w.rstrip(".,!)") for w in re.sub(r"https?://(www\.)?", "", str(a.get("bio") or "").lower()).split()]
+            if any(norm_link(x) == CORRECT_LINK for x in ls):
+                bio[plat] = "ok"
+            elif any(norm_link(w) == CORRECT_LINK for w in words):
+                bio[plat] = "txt"
+            elif ls:
+                bio[plat] = "wrong"
+            else:
+                bio[plat] = "no"
+        if plat == "youtube":
+            pin[plat] = "-"
+        elif isinstance(a.get("pinned"), list):
+            pin[plat] = "y" if a["pinned"] else "n"
+        else:
+            pin[plat] = "?"
+    return bio, pin
 
 
 def platform_today(row, cols, data, day):
@@ -102,8 +152,9 @@ def build(rows, data):
         week = [person_day(accs, day_key(now, o)) for o in range(6, -1, -1)]
         month = sum(person_day(accs, day_key(now, o)) == "y" for o in range(dom))
         plats = platform_today(r, cols, data, today)
+        bio, pin = profile_status(r, cols, data)
         tag = remind.discord_mention(r[c_disc]) if 0 <= c_disc < len(r) else None
-        people.append({"name": name, "tag": tag, "today": t, "plats": plats, "streak": streak,
+        people.append({"name": name, "tag": tag, "today": t, "plats": plats, "bio": bio, "pin": pin, "streak": streak,
                        "week": week, "month": month})
     people.sort(key=lambda p: (-p["streak"], -p["month"], p["today"] != "y", p["name"].lower()))
 
@@ -148,6 +199,32 @@ def build(rows, data):
             e["description"] += "\n-# ✅ posted today · ❌ not yet · ➖ no account · ⚠️ link not working"
             e["footer"] = {"text": f"Updates every hour · last checked {upd_txt} (Manila)"}
         embeds.append(e)
+    # Second embed: bio links + pinned videos.
+    bm = {"ok": "✅", "txt": "📝", "wrong": "⚠️", "no": "❌", "-": "➖", "!": "🚫", "?": "❔"}
+    pm = {"y": "📌", "n": "❌", "-": "➖", "!": "🚫", "?": "❔"}
+    order = sorted(people, key=lambda p: (sum(v == "ok" for v in p["bio"].values()), p["name"].lower()))
+    ph = f"{'NAME':<{W}} BIO LINK    PINNED"
+    ph2 = f"{'':<{W}} TT  IG  YT  TT  IG"
+    pl = [ph, ph2]
+    for p in order:
+        name = p["name"] if len(p["name"]) <= W else p["name"][:W - 1] + "…"
+        b = [bm[p["bio"][x]] for x in remind.PLATS]
+        q = [pm[p["pin"][x]] for x in ("tiktok", "instagram")]
+        pl.append(f"{name:<{W}} {b[0]}  {b[1]}  {b[2]}  {q[0]}  {q[1]}")
+    okc = sum(1 for p in people for v in p["bio"].values() if v == "ok")
+    chk = sum(1 for p in people for v in p["bio"].values() if v in ("ok", "txt", "wrong", "no"))
+    pinc = sum(1 for p in people for x in ("tiktok", "instagram") if p["pin"][x] == "y")
+    pchk = sum(1 for p in people for x in ("tiktok", "instagram") if p["pin"][x] in ("y", "n"))
+    body = "\n".join(pl)
+    if len(body) > 3700:
+        body = body[:3700].rsplit("\n", 1)[0] + "\n…"
+    embeds.append({
+        "title": "🔗 Bio links & 📌 pinned videos",
+        "color": 0x1FE08A,
+        "description": (f"**{okc} / {chk}** accounts link to `{CORRECT_LINK}` · **{pinc} / {pchk}** TikTok/IG accounts have a pinned video\n"
+                        f"```\n{body}\n```"
+                        "\n-# ✅ correct link · 📝 link only in bio text (not clickable) · ⚠️ wrong link · ❌ no link · 📌 has pinned video · ➖ no account · 🚫 link not working · ❔ not checked yet"),
+    })
     return {"username": "GainzAlgo Update", "content": "@everyone", "embeds": embeds, "allowed_mentions": {"parse": ["everyone"]}}
 
 
