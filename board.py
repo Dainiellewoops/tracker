@@ -15,6 +15,7 @@ import remind
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ID_FILE = os.path.join(HERE, ".board_message_id")
+PROFILE_ID_FILE = os.path.join(HERE, ".profile_message_id")
 BOARD_URL = remind.BOARD_URL
 
 
@@ -220,6 +221,7 @@ def build(rows, data):
         body = body[:3700].rsplit("\n", 1)[0] + "\n…"
     embeds.append({
         "title": "🔗 Bio links & 📌 pinned videos",
+        "_profile": True,
         "color": 0x1FE08A,
         "description": (f"**{okc} / {chk}** accounts link to `{CORRECT_LINK}` · **{pinc} / {pchk}** TikTok/IG accounts have a pinned video\n"
                         f"```\n{body}\n```"
@@ -248,10 +250,31 @@ def main():
         for e in payload["embeds"]:
             print(e.get("title", ""), "\n", e["description"], "\n", e.get("footer", {}).get("text", ""))
         return
-    hook = (os.environ.get("DISCORD_BOARD_WEBHOOK") or os.environ.get("DISCORD_WEBHOOK") or "").strip()
+    hook = (os.environ.get("DISCORD_BOARD_WEBHOOK") or os.environ.get("DISCORD_WEBHOOK") or "").strip().split("?")[0]
+    phook = os.environ.get("DISCORD_PROFILE_WEBHOOK", "").strip().split("?")[0]
     if not hook:
         sys.exit("No webhook secret set (DISCORD_BOARD_WEBHOOK or DISCORD_WEBHOOK).")
-    hook = hook.split("?")[0]
+    prof = [e for e in payload["embeds"] if e.get("_profile")]
+    for e in payload["embeds"]:
+        e.pop("_profile", None)
+    if phook:
+        # Bio/pinned table goes to #profile-updates as its own message, edited quietly each hour.
+        payload["embeds"] = [e for e in payload["embeds"] if e not in prof]
+        ppay = {"username": "GainzAlgo Update", "embeds": prof, "allowed_mentions": {"parse": []}}
+        pmid = open(PROFILE_ID_FILE).read().strip() if os.path.exists(PROFILE_ID_FILE) else ""
+        done = False
+        if pmid:
+            try:
+                call(f"{phook}/messages/{pmid}", "PATCH", ppay); done = True
+                print("Edited profile message", pmid)
+            except urllib.error.HTTPError as e:
+                if e.code != 404:
+                    raise
+        if not done:
+            m = call(phook + "?wait=true", "POST", ppay)
+            open(PROFILE_ID_FILE, "w").write(m["id"] + "\n")
+            print("Posted new profile message", m["id"])
+
     # Editing never pings, so each update deletes the old leaderboard and posts a new one with @everyone.
     mid = open(ID_FILE).read().strip() if os.path.exists(ID_FILE) else ""
     if mid:
