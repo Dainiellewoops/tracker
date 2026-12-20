@@ -78,6 +78,9 @@
   td.ldp.old7{color:var(--warnc)}
   td.ldp.stale{color:var(--bad)}
   th.ldph{white-space:nowrap}
+  h3.sect{font-size:15px;margin:18px 2px 8px;color:var(--fg)}
+  table.linkstbl td,table.viewstbl td{vertical-align:top}
+  table.viewstbl td.name,table.linkstbl td.name{white-space:nowrap}
   .morelinks{font-size:11px;color:var(--muted,#8a9a90);cursor:help}
   .eyebrow a{color:inherit;text-decoration:none;border-bottom:1px dotted rgba(31,224,138,.6)}
   .eyebrow a:hover{color:#3cf09e}
@@ -182,18 +185,29 @@
         <option value="name">Sort: name (A–Z)</option>
       </select>
     </div>
+    <h3 class="sect">🔗 Links</h3>
     <div class="tablewrap">
-      <table>
+      <table class="linkstbl">
         <thead>
-          <tr><th></th><th></th><th class="grp sep" colspan="3">Links</th><th class="grp sep" colspan="4">Views</th><th></th></tr>
           <tr>
             <th>#</th><th class="sort" data-sort="name">Name</th>
             <th class="sep">TikTok</th><th>Instagram</th><th>YouTube</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <h3 class="sect">👁️ Views</h3>
+    <div class="tablewrap">
+      <table class="viewstbl">
+        <thead>
+          <tr>
+            <th>#</th><th class="sort" data-sort="name">Name</th>
             <th class="num sep sort" data-sort="tt">TikTok</th><th class="num sort" data-sort="ig">Instagram</th><th class="num sort" data-sort="yt">YouTube</th><th class="num sort" data-sort="total">Total</th>
             <th>Split</th>
           </tr>
         </thead>
-        <tbody id="rows"></tbody>
+        <tbody id="rowsViews"></tbody>
       </table>
     </div>
     <div class="legend"><span><i style="background:var(--tt)"></i>TikTok</span><span><i style="background:var(--ig)"></i>Instagram</span><span><i style="background:var(--yt)"></i>YouTube</span></div>
@@ -385,7 +399,7 @@ function startTracker() {
     document.getElementById('foot').textContent = 'The list of people and handles comes live from the SMP Google Sheet; views are refreshed every hour from each account’s public videos, Shorts and Reels. After editing the sheet, press Refresh to see it right away; new handles show “Pending” until the next hourly views update fills in their numbers. Links in red (\u26A0 link not working) mean the platform says that account doesn’t exist; fix the handle in the sheet. Under each handle: \u2713 means the bio links to the correct page (gainzalgo.com/gainzalgo-v2), \u26A0 wrong link means it points somewhere else, \u2717 means there\u2019s no link in the bio, and \u201cshow bio\u201d opens the bio text. \uD83D\uDCCC under the views shows the views on each pinned video (click to open it); YouTube has no pinned videos. Pick a date range to count only videos posted in those dates (with all the views they\u2019ve earned so far); \u201cno dates yet\u201d means posting dates for that account haven\u2019t been collected yet. YouTube rounds large counts and only the latest 48 YouTube videos per channel are counted.';
 
     var sortKey = window.__sortKey || 'total';
-    var q = document.getElementById('q'), sel = document.getElementById('sortSel'), tb = document.getElementById('rows');
+    var q = document.getElementById('q'), sel = document.getElementById('sortSel'), tb = document.getElementById('rows'), tb2 = document.getElementById('rowsViews');
     function cellLink(tr, a, first) {
       var td = tr.insertCell(); if (first) td.className = 'sep';
       if (!a) { td.textContent = '—'; td.classList.add('none'); return; }
@@ -466,13 +480,16 @@ function startTracker() {
         if (r.name.toLowerCase().indexOf(term) >= 0) return true;
         return P.some(function (x) { var a = r.acc[x[1]]; return a && a.handle && a.handle.toLowerCase().indexOf(term.replace(/^@/, '')) >= 0; });
       }).sort(function (a, b) { return sortKey === 'name' ? a.name.localeCompare(b.name) : (b[sortKey] - a[sortKey] || a.name.localeCompare(b.name)); });
-      tb.textContent = '';
-      if (!list.length) { var td0 = tb.insertRow().insertCell(); td0.colSpan = 10; td0.className = 'none'; td0.textContent = 'No one matches that search.'; return; }
+      tb.textContent = ''; tb2.textContent = '';
+      if (!list.length) { [[tb, 5], [tb2, 7]].forEach(function (z) { var td0 = z[0].insertRow().insertCell(); td0.colSpan = z[1]; td0.className = 'none'; td0.textContent = 'No one matches that search.'; }); return; }
       list.forEach(function (r, i) {
-        var tr = tb.insertRow();
+        var tr0 = tb.insertRow();
+        tr0.insertCell().textContent = String(i + 1);
+        var n0 = tr0.insertCell(); n0.className = 'name'; n0.textContent = r.name;
+        P.forEach(function (x, j) { cellLink(tr0, r.acc[x[1]], j === 0); });
+        var tr = tb2.insertRow();
         tr.insertCell().textContent = String(i + 1);
         var n = tr.insertCell(); n.className = 'name'; n.textContent = r.name;
-        P.forEach(function (x, j) { cellLink(tr, r.acc[x[1]], j === 0); });
         P.forEach(function (x, j) { cellViews(tr, r.acc[x[1]], j === 0); });
         var t = tr.insertCell(); t.className = 'num tot'; t.textContent = fmt(r.total);
         var bc = tr.insertCell(); var bar = document.createElement('div'); bar.className = 'bar';
