@@ -153,6 +153,7 @@
   <nav class="tabs" role="tablist">
     <button type="button" id="tabViews" class="on" onclick="showTab('views')">📊 Views</button>
     <button type="button" id="tabBoard" onclick="showTab('board')">🏆 Leaderboard</button>
+    <button type="button" id="tabLdp" onclick="showTab('ldp')">🗓️ LDP</button>
   </nav>
   <div id="viewsTab">
   <div class="tiles" id="tiles"></div>
@@ -184,12 +185,11 @@
     <div class="tablewrap">
       <table>
         <thead>
-          <tr><th></th><th></th><th class="grp sep" colspan="3">Links</th><th class="grp sep" colspan="4">Views</th><th class="grp sep" colspan="3" title="LDP = last date posted">LDP · last date posted</th><th></th></tr>
+          <tr><th></th><th></th><th class="grp sep" colspan="3">Links</th><th class="grp sep" colspan="4">Views</th><th></th></tr>
           <tr>
             <th>#</th><th class="sort" data-sort="name">Name</th>
             <th class="sep">TikTok</th><th>Instagram</th><th>YouTube</th>
             <th class="num sep sort" data-sort="tt">TikTok</th><th class="num sort" data-sort="ig">Instagram</th><th class="num sort" data-sort="yt">YouTube</th><th class="num sort" data-sort="total">Total</th>
-            <th class="sep ldph" title="Last date posted on TikTok">TikTok</th><th class="ldph" title="Last date posted on Instagram">Instagram</th><th class="ldph" title="Last date posted on YouTube">YouTube</th>
             <th>Split</th>
           </tr>
         </thead>
@@ -234,6 +234,23 @@
         </table>
       </div>
       <p class="foot">Ranked by current posting streak, then days posted this month. A day counts if you posted on TikTok, Instagram <i>or</i> YouTube (Manila time). If you haven’t posted yet today your streak is kept until midnight — post to keep it going. Status updates every hour.</p>
+    </div>
+  </div>
+
+  <div id="ldpTab" hidden>
+    <div class="card lb">
+      <div class="ph">
+        <h2>LDP <span class="g">· Last Date Posted</span></h2>
+        <input id="ldpq" type="search" placeholder="Find your name…" aria-label="Find your name" style="font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg)">
+        <span class="psum" id="ldpSum"></span>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>#</th><th>Name</th><th class="sep">TikTok</th><th>Instagram</th><th>YouTube</th><th class="sep">Latest</th></tr></thead>
+          <tbody id="ldpRows"></tbody>
+        </table>
+      </div>
+      <p class="foot">LDP = the date of each person’s newest video on that platform (Manila time). <span style="color:var(--ok)">Green</span> = today or yesterday, white = 2–3 days ago, <span style="color:var(--warnc)">orange</span> = 4–7 days ago, <span style="color:var(--bad)">red</span> = more than a week ago. “No posts” = the account has no videos; “—” = no account in the sheet or the account wasn’t found. Sorted by who posted most recently.</p>
     </div>
   </div>
 
@@ -415,29 +432,6 @@ function startTracker() {
         td.appendChild(dt);
       }
     }
-    function lastPosted(a) {
-      if (!a || a.note || !a.days) return null;
-      var best = null; Object.keys(a.days).forEach(function (d) { if ((Number(a.days[d][1]) || 0) > 0 && (!best || d > best)) best = d; });
-      return best;
-    }
-    function cellLdp(tr, a, first) {
-      var td = tr.insertCell(); td.className = 'ldp' + (first ? ' sep' : '');
-      if (!a || a.note) { td.textContent = '\u2014'; td.classList.add('none'); return; }
-      if (a.status === 'notfound') { td.textContent = '\u2014'; td.classList.add('none'); return; }
-      var d = lastPosted(a);
-      if (!d) { td.textContent = a.status === 'ok' && a.days && (a.videos === 0) ? 'no posts' : '\u2014'; td.classList.add('none'); td.title = 'No posting dates found yet'; return; }
-      var today = manilaDay(0);
-      var p = d.split('-'), t = today.split('-');
-      var ago = Math.round((Date.UTC(+t[0], +t[1] - 1, +t[2]) - Date.UTC(+p[0], +p[1] - 1, +p[2])) / 864e5);
-      var dt = new Date(+p[0], +p[1] - 1, +p[2]);
-      var main = document.createElement('div'); main.className = 'ldpd';
-      main.textContent = dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + (+p[0] !== +t[0] ? ', ' + p[0] : '');
-      var sub = document.createElement('div'); sub.className = 'ldpa';
-      sub.textContent = ago <= 0 ? 'today' : ago === 1 ? 'yesterday' : ago + ' days ago';
-      td.classList.add(ago <= 1 ? 'fresh' : ago <= 3 ? 'ok3' : ago <= 7 ? 'old7' : 'stale');
-      td.title = 'Last posted ' + d + (ago > 0 ? ' (' + sub.textContent + ')' : ' (today)');
-      td.appendChild(main); td.appendChild(sub);
-    }
     function cellViews(tr, a, first) {
       var td = tr.insertCell(); td.className = 'num' + (first ? ' sep' : '');
       if (!a || a.note) { td.textContent = '—'; td.classList.add('none'); return; }
@@ -473,7 +467,7 @@ function startTracker() {
         return P.some(function (x) { var a = r.acc[x[1]]; return a && a.handle && a.handle.toLowerCase().indexOf(term.replace(/^@/, '')) >= 0; });
       }).sort(function (a, b) { return sortKey === 'name' ? a.name.localeCompare(b.name) : (b[sortKey] - a[sortKey] || a.name.localeCompare(b.name)); });
       tb.textContent = '';
-      if (!list.length) { var td0 = tb.insertRow().insertCell(); td0.colSpan = 13; td0.className = 'none'; td0.textContent = 'No one matches that search.'; return; }
+      if (!list.length) { var td0 = tb.insertRow().insertCell(); td0.colSpan = 10; td0.className = 'none'; td0.textContent = 'No one matches that search.'; return; }
       list.forEach(function (r, i) {
         var tr = tb.insertRow();
         tr.insertCell().textContent = String(i + 1);
@@ -481,7 +475,6 @@ function startTracker() {
         P.forEach(function (x, j) { cellLink(tr, r.acc[x[1]], j === 0); });
         P.forEach(function (x, j) { cellViews(tr, r.acc[x[1]], j === 0); });
         var t = tr.insertCell(); t.className = 'num tot'; t.textContent = fmt(r.total);
-        P.forEach(function (x, j) { cellLdp(tr, r.acc[x[1]], j === 0); });
         var bc = tr.insertCell(); var bar = document.createElement('div'); bar.className = 'bar';
         if (r.total > 0) P.forEach(function (x) {
           if (!r[x[0]]) return;
@@ -502,6 +495,7 @@ function startTracker() {
     window.__people = people;
     renderPosted(people);
     renderBoard(people);
+    renderLdp(people);
   }
 
 
@@ -517,6 +511,54 @@ function startTracker() {
       var b = a.days[day]; if (b && b[1] > 0) return 'y';
     }
     return known ? 'n' : 'u';
+  }
+  function lastPosted(a) {
+    if (!a || a.note || !a.days) return null;
+    var best = null; Object.keys(a.days).forEach(function (d) { if ((Number(a.days[d][1]) || 0) > 0 && (!best || d > best)) best = d; });
+    return best;
+  }
+  function cellLdp(tr, a, first) {
+    var td = tr.insertCell(); td.className = 'ldp' + (first ? ' sep' : '');
+    if (!a || a.note) { td.textContent = '\u2014'; td.classList.add('none'); return; }
+    if (a.status === 'notfound') { td.textContent = '\u2014'; td.classList.add('none'); return; }
+    var d = lastPosted(a);
+    if (!d) { td.textContent = a.status === 'ok' && a.days && (a.videos === 0) ? 'no posts' : '\u2014'; td.classList.add('none'); td.title = 'No posting dates found yet'; return; }
+    var today = manilaDay(0);
+    var p = d.split('-'), t = today.split('-');
+    var ago = Math.round((Date.UTC(+t[0], +t[1] - 1, +t[2]) - Date.UTC(+p[0], +p[1] - 1, +p[2])) / 864e5);
+    var dt = new Date(+p[0], +p[1] - 1, +p[2]);
+    var main = document.createElement('div'); main.className = 'ldpd';
+    main.textContent = dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + (+p[0] !== +t[0] ? ', ' + p[0] : '');
+    var sub = document.createElement('div'); sub.className = 'ldpa';
+    sub.textContent = ago <= 0 ? 'today' : ago === 1 ? 'yesterday' : ago + ' days ago';
+    td.classList.add(ago <= 1 ? 'fresh' : ago <= 3 ? 'ok3' : ago <= 7 ? 'old7' : 'stale');
+    td.title = 'Last posted ' + d + (ago > 0 ? ' (' + sub.textContent + ')' : ' (today)');
+    td.appendChild(main); td.appendChild(sub);
+  }
+  function renderLdp(people) {
+    var tb = document.getElementById('ldpRows'), q = document.getElementById('ldpq');
+    if (!tb) return;
+    var rows = people.map(function (p) {
+      var best = null; P.forEach(function (x) { var a = p.acc[x[1]]; if (a && a.status !== 'notfound') { var d = lastPosted(a); if (d && (!best || d > best)) best = d; } });
+      return { p: p, best: best };
+    }).sort(function (a, b) { if (a.best === b.best) return a.p.name.localeCompare(b.p.name); if (!a.best) return 1; if (!b.best) return -1; return a.best < b.best ? 1 : -1; });
+    var today = manilaDay(0), n7 = 0, n1 = 0;
+    rows.forEach(function (r) { if (!r.best) return; var p = r.best.split('-'), t = today.split('-'); var ago = Math.round((Date.UTC(+t[0], +t[1] - 1, +t[2]) - Date.UTC(+p[0], +p[1] - 1, +p[2])) / 864e5); if (ago <= 1) n1++; if (ago <= 7) n7++; });
+    document.getElementById('ldpSum').textContent = n1 + ' of ' + rows.length + ' posted today or yesterday \u00b7 ' + n7 + ' in the last 7 days';
+    function draw() {
+      var f = (q.value || '').trim().toLowerCase(); tb.textContent = '';
+      var i = 0;
+      rows.forEach(function (r) {
+        if (f && r.p.name.toLowerCase().indexOf(f) < 0) return;
+        var tr = tb.insertRow(); i++;
+        tr.insertCell().textContent = String(i);
+        var n = tr.insertCell(); n.className = 'name'; n.textContent = r.p.name;
+        P.forEach(function (x, j) { cellLdp(tr, r.p.acc[x[1]], j === 0); });
+        cellLdp(tr, r.best ? { days: (function () { var o = {}; o[r.best] = [0, 1]; return o; })(), status: 'ok' } : null, true);
+      });
+      if (!i) { var td0 = tb.insertRow().insertCell(); td0.colSpan = 6; td0.className = 'none'; td0.textContent = 'No one matches that search.'; }
+    }
+    q.oninput = draw; draw();
   }
   function renderBoard(people) {
     var tb = document.getElementById('lbRows'); if (!tb) return;
@@ -671,14 +713,13 @@ function startTracker() {
 </script>
 <script>
 function showTab(t) {
-  var b = t === 'board';
-  document.getElementById('viewsTab').hidden = b;
-  document.getElementById('boardTab').hidden = !b;
-  document.getElementById('tabViews').className = b ? '' : 'on';
-  document.getElementById('tabBoard').className = b ? 'on' : '';
-  if (location.hash !== (b ? '#leaderboard' : '')) history.replaceState(null, '', b ? '#leaderboard' : location.pathname + location.search);
+  var tabs = { views: ['viewsTab', 'tabViews', ''], board: ['boardTab', 'tabBoard', '#leaderboard'], ldp: ['ldpTab', 'tabLdp', '#ldp'] };
+  if (!tabs[t]) t = 'views';
+  Object.keys(tabs).forEach(function (k) { document.getElementById(tabs[k][0]).hidden = k !== t; document.getElementById(tabs[k][1]).className = k === t ? 'on' : ''; });
+  var h = tabs[t][2];
+  if (location.hash !== h) history.replaceState(null, '', h || location.pathname + location.search);
 }
-document.addEventListener('DOMContentLoaded', function () { if (location.hash === '#leaderboard') showTab('board'); });
+document.addEventListener('DOMContentLoaded', function () { if (location.hash === '#leaderboard') showTab('board'); else if (location.hash === '#ldp') showTab('ldp'); });
 </script>
 </body>
 </html>
