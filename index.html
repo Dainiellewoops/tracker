@@ -73,6 +73,10 @@
   .fol.big{color:var(--ok)}
   td.ldp{white-space:nowrap;font-size:12px}
   td.cm{font-size:12px;white-space:nowrap}
+  td.vv{font-weight:800;color:var(--accent);font-size:15px}
+  td.vd{white-space:nowrap}
+  .platb{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;color:#000}
+  #vrRows a{color:var(--accent)}
   td.cm .cmv{opacity:.8}
   .cmok{color:var(--ok);font-weight:600}
   .cmbad{color:var(--bad);font-weight:700}
@@ -172,6 +176,7 @@
     <button type="button" id="tabBoard" onclick="showTab('board')">🏆 Leaderboard</button>
     <button type="button" id="tabLdp" onclick="showTab('ldp')">🗓️ LDP</button>
     <button type="button" id="tabCm" onclick="showTab('cm')">💬 Comments</button>
+    <button type="button" id="tabVr" onclick="showTab('vr')">🔥 Viral</button>
   </nav>
   <div id="viewsTab">
   <div class="tiles" id="tiles"></div>
@@ -298,6 +303,24 @@
         </table>
       </div>
       <p class="foot" id="cmFoot">Checks the comments on each video posted in the period shown above. A bad comment is one with swear words, scam or fake claims (“scam”, “it’s a lie”, “fake”), or something negative about GainzAlgo (“doesn’t work”, “lost money”, “gambling”, pushing another tool), in English, Tagalog and other languages. The comments themselves aren’t shown here; click the video link to read them. YouTube checks Shorts only. The creator’s own comments don’t count.</p>
+    </div>
+  </div>
+
+  <div id="vrTab" hidden>
+    <div class="card lb">
+      <div class="ph">
+        <h2>Viral <span class="g">· 100K+ views this month</span></h2>
+        <input id="vrq" type="search" placeholder="Find your name…" aria-label="Find your name" style="font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg)">
+        <span class="psum" id="vrSum"></span>
+      </div>
+      <div class="lbstats" id="vrStats"></div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>#</th><th>Name</th><th>Platform</th><th class="num">Views</th><th>Posted</th><th>Days since posted</th><th>Video</th></tr></thead>
+          <tbody id="vrRows"></tbody>
+        </table>
+      </div>
+      <p class="foot" id="vrFoot">Every video posted this month that has reached 100,000 views, biggest first. “Days since posted” counts from the posting date (Manila time) to today. Instagram view counts are as Instagram shows them (rounded, e.g. 1M). YouTube checks Shorts.</p>
     </div>
   </div>
 
@@ -551,6 +574,7 @@ function startTracker() {
     renderBoard(people);
     renderLdp(people);
     renderComments(people);
+    renderViral(people);
   }
 
 
@@ -678,6 +702,41 @@ function startTracker() {
         pinCell(tr, r.p);
       });
       if (!tb.rows.length) { var td0 = tb.insertRow().insertCell(); td0.colSpan = 6; td0.className = 'none'; td0.textContent = 'No one matches that search.'; }
+    }
+    q.oninput = draw; draw();
+  }
+  function renderViral(people) {
+    var tb = document.getElementById('vrRows'), q = document.getElementById('vrq'); if (!tb) return;
+    var V = D.viral || null, L = (V && V.list) || [];
+    var PL = { tiktok: ['TikTok', 'var(--tt)'], instagram: ['Instagram', 'var(--ig)'], youtube: ['YouTube', 'var(--yt)'] };
+    var owner = {}; people.forEach(function (p) { P.forEach(function (x) { var a = p.acc[x[1]]; if (a && a.handle) owner[x[1] + ':' + String(a.handle).toLowerCase()] = p; }); });
+    var today = manilaDay(0), t = today.split('-');
+    var rows = L.map(function (v) { var p = owner[v.p + ':' + String(v.h).toLowerCase()]; var d = v.d.split('-'); return { v: v, name: p ? p.name : '@' + v.h, ago: Math.round((Date.UTC(+t[0], +t[1] - 1, +t[2]) - Date.UTC(+d[0], +d[1] - 1, +d[2])) / 864e5) }; })
+      .sort(function (a, b) { return b.v.v - a.v.v; });
+    var by = {}; rows.forEach(function (r) { by[r.name] = (by[r.name] || 0) + 1; });
+    var top = Object.keys(by).sort(function (a, b) { return by[b] - by[a]; })[0];
+    document.getElementById('vrSum').textContent = V ? rows.length + ' viral video' + (rows.length === 1 ? '' : 's') + ' since ' + new Date(V.from + 'T00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'Not checked yet';
+    var st = document.getElementById('vrStats'); st.textContent = '';
+    if (rows.length) {
+      [['Viral videos', String(rows.length)], ['Biggest', short(rows[0].v.v) + ' \u00b7 ' + rows[0].name], ['Most viral videos', top + ' (' + by[top] + ')']].forEach(function (s2) { var c = document.createElement('div'); var v = document.createElement('b'); v.textContent = s2[1]; var k = document.createElement('span'); k.textContent = s2[0]; c.appendChild(v); c.appendChild(k); st.appendChild(c); });
+    }
+    var notc = V ? ['tiktok', 'instagram', 'youtube'].filter(function (p) { return (V.platforms || []).indexOf(p) < 0; }).map(function (p) { return PL[p][0]; }) : [];
+    document.getElementById('vrFoot').dataset.n = notc.join(',');
+    function draw() {
+      var f = (q.value || '').trim().toLowerCase(); tb.textContent = ''; var i = 0;
+      rows.forEach(function (r) {
+        if (f && r.name.toLowerCase().indexOf(f) < 0 && String(r.v.h).toLowerCase().indexOf(f.replace(/^@/, '')) < 0) return;
+        var tr = tb.insertRow(); if (isPin(r.name)) tr.classList.add('pinned'); i++;
+        tr.insertCell().textContent = i === 1 ? '\ud83e\udd47' : i === 2 ? '\ud83e\udd48' : i === 3 ? '\ud83e\udd49' : String(i);
+        var n = tr.insertCell(); n.className = 'name'; n.textContent = r.name; var hd = document.createElement('div'); hd.className = 'h'; hd.style.cssText = 'font-size:11px;opacity:.7;font-weight:400'; hd.textContent = '@' + r.v.h; n.appendChild(hd);
+        var pc = tr.insertCell(); var b = document.createElement('span'); b.className = 'platb'; b.style.background = PL[r.v.p][1]; b.textContent = PL[r.v.p][0]; pc.appendChild(b);
+        var vc = tr.insertCell(); vc.className = 'num vv'; vc.textContent = short(r.v.v); vc.title = fmt(r.v.v) + ' views';
+        var dc = tr.insertCell(); dc.className = 'vd'; var d = r.v.d.split('-'); dc.textContent = new Date(+d[0], +d[1] - 1, +d[2]).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        var ac = tr.insertCell(); ac.className = 'vd'; ac.textContent = r.ago <= 0 ? 'today' : r.ago === 1 ? '1 day' : r.ago + ' days';
+        var lc = tr.insertCell(); var a = document.createElement('a'); a.href = r.v.u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Watch \u2197'; lc.appendChild(a);
+      });
+      if (!tb.rows.length) { var td0 = tb.insertRow().insertCell(); td0.colSpan = 7; td0.className = 'none'; td0.textContent = rows.length ? 'No one matches that search.' : 'No videos over 100K views yet this month.'; }
+      if (notc.length) { var tr2 = tb.insertRow(); var td2 = tr2.insertCell(); td2.colSpan = 7; td2.className = 'none'; td2.textContent = notc.join(' and ') + ' not checked yet.'; }
     }
     q.oninput = draw; draw();
   }
@@ -835,13 +894,13 @@ function startTracker() {
 </script>
 <script>
 function showTab(t) {
-  var tabs = { views: ['viewsTab', 'tabViews', ''], board: ['boardTab', 'tabBoard', '#leaderboard'], ldp: ['ldpTab', 'tabLdp', '#ldp'], cm: ['cmTab', 'tabCm', '#comments'] };
+  var tabs = { views: ['viewsTab', 'tabViews', ''], board: ['boardTab', 'tabBoard', '#leaderboard'], ldp: ['ldpTab', 'tabLdp', '#ldp'], cm: ['cmTab', 'tabCm', '#comments'], vr: ['vrTab', 'tabVr', '#viral'] };
   if (!tabs[t]) t = 'views';
   Object.keys(tabs).forEach(function (k) { document.getElementById(tabs[k][0]).hidden = k !== t; document.getElementById(tabs[k][1]).className = k === t ? 'on' : ''; });
   var h = tabs[t][2];
   if (location.hash !== h) history.replaceState(null, '', h || location.pathname + location.search);
 }
-document.addEventListener('DOMContentLoaded', function () { if (location.hash === '#leaderboard') showTab('board'); else if (location.hash === '#ldp') showTab('ldp'); else if (location.hash === '#comments') showTab('cm'); });
+document.addEventListener('DOMContentLoaded', function () { if (location.hash === '#leaderboard') showTab('board'); else if (location.hash === '#ldp') showTab('ldp'); else if (location.hash === '#comments') showTab('cm'); else if (location.hash === '#viral') showTab('vr'); });
 </script>
 </body>
 </html>
