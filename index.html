@@ -72,6 +72,17 @@
   .fol{display:block;font-size:11px;margin-top:2px;white-space:nowrap;color:var(--muted)}
   .fol.big{color:var(--ok)}
   td.ldp{white-space:nowrap;font-size:12px}
+  td.cm{font-size:12px;white-space:nowrap}
+  td.cm .cmv{opacity:.8}
+  .cmok{color:var(--ok);font-weight:600}
+  .cmbad{color:var(--bad);font-weight:700}
+  td.cm a{color:var(--bad);margin-right:6px}
+  td.pin{font-size:12px;max-width:340px;white-space:normal}
+  td.pin .pq{font-style:italic;opacity:.85;display:block;margin-top:2px}
+  .cmflags{display:flex;flex-direction:column;gap:6px;margin:4px 0 14px}
+  .cmflag{border:1px solid var(--bad);border-radius:10px;padding:8px 12px;font-size:13px;background:rgba(255,80,80,.06)}
+  .cmflag a{color:var(--accent)}
+  .cmflag .cat{color:var(--bad);font-weight:600}
   td.ldp .ldpd{font-weight:600}
   td.ldp .ldpa{font-size:11px;opacity:.8}
   td.ldp.fresh{color:var(--ok)}
@@ -160,6 +171,7 @@
     <button type="button" id="tabViews" class="on" onclick="showTab('views')">📊 Views</button>
     <button type="button" id="tabBoard" onclick="showTab('board')">🏆 Leaderboard</button>
     <button type="button" id="tabLdp" onclick="showTab('ldp')">🗓️ LDP</button>
+    <button type="button" id="tabCm" onclick="showTab('cm')">💬 Comments</button>
   </nav>
   <div id="viewsTab">
   <div class="tiles" id="tiles"></div>
@@ -268,6 +280,24 @@
         </table>
       </div>
       <p class="foot">LDP = the date of each person’s newest video on that platform (Manila time). <span style="color:var(--ok)">Green</span> = today or yesterday, white = 2–3 days ago, <span style="color:var(--warnc)">orange</span> = 4–7 days ago, <span style="color:var(--bad)">red</span> = more than a week ago. “No posts” = the account has no videos; “—” = no account in the sheet or the account wasn’t found. Sorted by who posted most recently.</p>
+    </div>
+  </div>
+
+  <div id="cmTab" hidden>
+    <div class="card lb">
+      <div class="ph">
+        <h2>Comments <span class="g">· Bad comments &amp; pinned</span></h2>
+        <input id="cmq" type="search" placeholder="Find your name…" aria-label="Find your name" style="font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg)">
+        <span class="psum" id="cmSum"></span>
+      </div>
+      <div id="cmFlags"></div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>#</th><th>Name</th><th class="sep">TikTok</th><th>Instagram</th><th>YouTube Shorts</th><th class="sep">YouTube pinned comment</th></tr></thead>
+          <tbody id="cmRows"></tbody>
+        </table>
+      </div>
+      <p class="foot" id="cmFoot">Checks the comments on each video posted in the period shown above. A bad comment is one with swear words, scam or fake claims (“scam”, “it’s a lie”, “fake”), or something negative about GainzAlgo (“doesn’t work”, “lost money”, “gambling”, pushing another tool), in English, Tagalog and other languages. The comments themselves aren’t shown here; click the video link to read them. YouTube checks Shorts only. The creator’s own comments don’t count.</p>
     </div>
   </div>
 
@@ -520,6 +550,7 @@ function startTracker() {
     renderPosted(people);
     renderBoard(people);
     renderLdp(people);
+    renderComments(people);
   }
 
 
@@ -579,6 +610,72 @@ function startTracker() {
         var n = tr.insertCell(); n.className = 'name'; n.textContent = r.p.name; if (pin) { var bd = document.createElement('span'); bd.className = 'offb'; bd.textContent = 'Official'; n.appendChild(bd); }
         P.forEach(function (x, j) { cellLdp(tr, r.p.acc[x[1]], j === 0); });
         cellLdp(tr, r.best ? { days: (function () { var o = {}; o[r.best] = [0, 1]; return o; })(), status: 'ok' } : null, true);
+      });
+      if (!tb.rows.length) { var td0 = tb.insertRow().insertCell(); td0.colSpan = 6; td0.className = 'none'; td0.textContent = 'No one matches that search.'; }
+    }
+    q.oninput = draw; draw();
+  }
+  function renderComments(people) {
+    var tb = document.getElementById('cmRows'), q = document.getElementById('cmq');
+    if (!tb) return;
+    var C = D.comments || null, CA = (C && C.acc) || {};
+    var md = function (d) { var p = d.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
+    var catTxt = function (v) { var a = []; if (v.s) a.push(v.s + ' swear'); if (v.x) a.push(v.x + ' scam/fake'); if (v.g) a.push(v.g + ' negative'); return a.join(', '); };
+    var listFor = function (p, plat) { var a = p.acc[plat]; if (!a || a.note || !a.handle) return null; return CA[plat + ':' + String(a.handle).toLowerCase()] || CA[plat + ':' + a.handle] || null; };
+    var totV = 0, totC = 0, totB = 0, flags = [];
+    var rows = people.map(function (p) {
+      var bad = 0;
+      P.forEach(function (x) { var L = listFor(p, x[1]); if (!L) return; L.forEach(function (v) { totV++; totC += v.n || 0; var b = (v.s || 0) + (v.x || 0) + (v.g || 0); if (b) { bad += b; totB += b; flags.push({ p: p, plat: x[2], v: v }); } }); });
+      return { p: p, bad: bad };
+    }).sort(function (a, b) { var pc = pinCmp(a.p.name, b.p.name); if (pc) return pc; if (a.bad !== b.bad) return b.bad - a.bad; return a.p.name.localeCompare(b.p.name); });
+    document.getElementById('cmSum').textContent = C ? (md(C.from) + '\u2013' + md(C.to) + ' \u00b7 ' + totV + ' videos \u00b7 ' + totC + ' comments \u00b7 ' + totB + ' bad') : 'Not checked yet';
+    var fEl = document.getElementById('cmFlags'); fEl.textContent = ''; fEl.className = 'cmflags';
+    flags.sort(function (a, b) { return a.v.d < b.v.d ? 1 : -1; }).forEach(function (f) {
+      var d = document.createElement('div'); d.className = 'cmflag';
+      d.appendChild(document.createTextNode('\u26a0\ufe0f ' + f.p.name + ' \u00b7 ' + f.plat + ' \u00b7 ' + md(f.v.d) + ' \u00b7 '));
+      var c = document.createElement('span'); c.className = 'cat'; c.textContent = catTxt(f.v); d.appendChild(c);
+      d.appendChild(document.createTextNode(' \u00b7 '));
+      var a = document.createElement('a'); a.href = f.v.u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open video'; d.appendChild(a);
+      fEl.appendChild(d);
+    });
+    if (C && !flags.length) { var ok = document.createElement('div'); ok.className = 'cmok'; ok.textContent = '\u2713 No bad comments found in this period.'; fEl.appendChild(ok); }
+    function cell(tr, p, plat, first) {
+      var td = tr.insertCell(); td.className = 'cm' + (first ? ' sep' : '');
+      var on = C && (C.platforms || []).indexOf(plat) >= 0;
+      var a = p.acc[plat];
+      if (!a || a.note || a.status === 'notfound') { td.textContent = '\u2014'; td.classList.add('none'); return; }
+      if (!on) { td.textContent = 'not checked yet'; td.classList.add('none'); return; }
+      var L = listFor(p, plat) || [];
+      if (!L.length) { td.textContent = 'no videos'; td.classList.add('none'); td.title = 'No videos posted in this period'; return; }
+      var n = 0, b = 0, bl = []; L.forEach(function (v) { n += v.n || 0; var k = (v.s || 0) + (v.x || 0) + (v.g || 0); if (k) { b += k; bl.push(v); } });
+      var s1 = document.createElement('div'); s1.className = 'cmv'; s1.textContent = L.length + ' video' + (L.length === 1 ? '' : 's') + ' \u00b7 ' + n + ' comment' + (n === 1 ? '' : 's'); td.appendChild(s1);
+      var s2 = document.createElement('div');
+      if (b) { s2.className = 'cmbad'; s2.textContent = '\u26a0\ufe0f ' + b + ' bad '; bl.forEach(function (v, i) { var l = document.createElement('a'); l.href = v.u; l.target = '_blank'; l.rel = 'noopener'; l.textContent = md(v.d); l.title = catTxt(v); s2.appendChild(l); }); }
+      else { s2.className = 'cmok'; s2.textContent = '\u2713 clean'; }
+      td.appendChild(s2);
+    }
+    function pinCell(tr, p) {
+      var td = tr.insertCell(); td.className = 'pin sep';
+      var a = p.acc.youtube;
+      if (!a || a.note || a.status === 'notfound') { td.textContent = '\u2014'; td.classList.add('none'); return; }
+      var L = listFor(p, 'youtube') || [];
+      if (!L.length) { td.textContent = C ? 'no Shorts' : '\u2014'; td.classList.add('none'); return; }
+      var withP = L.filter(function (v) { return v.p; });
+      var h = document.createElement('div'); h.className = withP.length === L.length ? 'cmok' : (withP.length ? '' : 'cmbad');
+      h.textContent = withP.length + ' of ' + L.length + ' Shorts pinned'; td.appendChild(h);
+      if (withP.length) { var latest = withP.slice().sort(function (x, y) { return x.d < y.d ? 1 : -1; })[0]; var qd = document.createElement('span'); qd.className = 'pq'; qd.textContent = '\u201c' + (latest.p.length > 110 ? latest.p.slice(0, 107) + '\u2026' : latest.p) + '\u201d'; qd.title = latest.p; td.appendChild(qd); }
+      var miss = L.filter(function (v) { return !v.p; });
+      if (miss.length && withP.length) { var m = document.createElement('div'); m.className = 'cmv'; m.textContent = 'No pin: '; miss.forEach(function (v) { var l = document.createElement('a'); l.href = v.u; l.target = '_blank'; l.rel = 'noopener'; l.textContent = md(v.d); l.style.marginRight = '6px'; m.appendChild(l); }); td.appendChild(m); }
+    }
+    function draw() {
+      var f = (q.value || '').trim().toLowerCase(); tb.textContent = ''; var i = 0;
+      rows.forEach(function (r) {
+        if (f && r.p.name.toLowerCase().indexOf(f) < 0) return;
+        var pin = isPin(r.p.name); var tr = tb.insertRow(); if (pin) tr.classList.add('pinned'); else i++;
+        tr.insertCell().textContent = pin ? '\u2605' : String(i);
+        var n = tr.insertCell(); n.className = 'name'; n.textContent = r.p.name; if (pin) { var bd = document.createElement('span'); bd.className = 'offb'; bd.textContent = 'Official'; n.appendChild(bd); }
+        P.forEach(function (x, j) { cell(tr, r.p, x[1], j === 0); });
+        pinCell(tr, r.p);
       });
       if (!tb.rows.length) { var td0 = tb.insertRow().insertCell(); td0.colSpan = 6; td0.className = 'none'; td0.textContent = 'No one matches that search.'; }
     }
@@ -738,13 +835,13 @@ function startTracker() {
 </script>
 <script>
 function showTab(t) {
-  var tabs = { views: ['viewsTab', 'tabViews', ''], board: ['boardTab', 'tabBoard', '#leaderboard'], ldp: ['ldpTab', 'tabLdp', '#ldp'] };
+  var tabs = { views: ['viewsTab', 'tabViews', ''], board: ['boardTab', 'tabBoard', '#leaderboard'], ldp: ['ldpTab', 'tabLdp', '#ldp'], cm: ['cmTab', 'tabCm', '#comments'] };
   if (!tabs[t]) t = 'views';
   Object.keys(tabs).forEach(function (k) { document.getElementById(tabs[k][0]).hidden = k !== t; document.getElementById(tabs[k][1]).className = k === t ? 'on' : ''; });
   var h = tabs[t][2];
   if (location.hash !== h) history.replaceState(null, '', h || location.pathname + location.search);
 }
-document.addEventListener('DOMContentLoaded', function () { if (location.hash === '#leaderboard') showTab('board'); else if (location.hash === '#ldp') showTab('ldp'); });
+document.addEventListener('DOMContentLoaded', function () { if (location.hash === '#leaderboard') showTab('board'); else if (location.hash === '#ldp') showTab('ldp'); else if (location.hash === '#comments') showTab('cm'); });
 </script>
 </body>
 </html>
