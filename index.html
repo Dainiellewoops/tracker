@@ -81,6 +81,9 @@
   h3.sect{font-size:15px;margin:18px 2px 8px;color:var(--fg)}
   table.linkstbl td,table.viewstbl td{vertical-align:top}
   table.viewstbl td.name,table.linkstbl td.name{white-space:nowrap}
+  tr.pinned td{background:rgba(31,224,138,.07)}
+  tr.pinned td:first-child{color:var(--accent);font-weight:800}
+  .offb{display:inline-block;margin-left:6px;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#04140b;background:var(--accent);border-radius:4px;padding:1px 5px;vertical-align:middle}
   .morelinks{font-size:11px;color:var(--muted,#8a9a90);cursor:help}
   .eyebrow a{color:inherit;text-decoration:none;border-bottom:1px dotted rgba(31,224,138,.6)}
   .eyebrow a:hover{color:#3cf09e}
@@ -278,6 +281,8 @@ function startTracker() {
   var D = window.TRACKER_DATA || { accounts: {} };
   var A = D.accounts || {};
   var sub = document.getElementById('sub');
+  function isPin(name) { return /^\s*gainzalgo\s*$/i.test(String(name || '')); }
+  function pinCmp(a, b) { return (isPin(b) ? 1 : 0) - (isPin(a) ? 1 : 0); }
   var P = [['tt', 'tiktok', 'TikTok'], ['ig', 'instagram', 'Instagram'], ['yt', 'youtube', 'YouTube']];
   var fmt = function (n) { return n == null ? '—' : Number(n).toLocaleString('en-US'); };
   var short = function (n) {
@@ -479,17 +484,19 @@ function startTracker() {
         if (!term) return true;
         if (r.name.toLowerCase().indexOf(term) >= 0) return true;
         return P.some(function (x) { var a = r.acc[x[1]]; return a && a.handle && a.handle.toLowerCase().indexOf(term.replace(/^@/, '')) >= 0; });
-      }).sort(function (a, b) { return sortKey === 'name' ? a.name.localeCompare(b.name) : (b[sortKey] - a[sortKey] || a.name.localeCompare(b.name)); });
+      }).sort(function (a, b) { return pinCmp(a.name, b.name) || (sortKey === 'name' ? a.name.localeCompare(b.name) : (b[sortKey] - a[sortKey] || a.name.localeCompare(b.name))); });
       tb.textContent = ''; tb2.textContent = '';
       if (!list.length) { [[tb, 5], [tb2, 7]].forEach(function (z) { var td0 = z[0].insertRow().insertCell(); td0.colSpan = z[1]; td0.className = 'none'; td0.textContent = 'No one matches that search.'; }); return; }
+      var rank = 0;
       list.forEach(function (r, i) {
-        var tr0 = tb.insertRow();
-        tr0.insertCell().textContent = String(i + 1);
-        var n0 = tr0.insertCell(); n0.className = 'name'; n0.textContent = r.name;
+        var pin = isPin(r.name); if (!pin) rank++;
+        var tr0 = tb.insertRow(); if (pin) tr0.classList.add('pinned');
+        tr0.insertCell().textContent = pin ? '\u2605' : String(rank);
+        var n0 = tr0.insertCell(); n0.className = 'name'; n0.textContent = r.name; if (pin) { var bd0 = document.createElement('span'); bd0.className = 'offb'; bd0.textContent = 'Official'; n0.appendChild(bd0); }
         P.forEach(function (x, j) { cellLink(tr0, r.acc[x[1]], j === 0); });
-        var tr = tb2.insertRow();
-        tr.insertCell().textContent = String(i + 1);
-        var n = tr.insertCell(); n.className = 'name'; n.textContent = r.name;
+        var tr = tb2.insertRow(); if (pin) tr.classList.add('pinned');
+        tr.insertCell().textContent = pin ? '\u2605' : String(rank);
+        var n = tr.insertCell(); n.className = 'name'; n.textContent = r.name; if (pin) { var bd1 = document.createElement('span'); bd1.className = 'offb'; bd1.textContent = 'Official'; n.appendChild(bd1); }
         P.forEach(function (x, j) { cellViews(tr, r.acc[x[1]], j === 0); });
         var t = tr.insertCell(); t.className = 'num tot'; t.textContent = fmt(r.total);
         var bc = tr.insertCell(); var bar = document.createElement('div'); bar.className = 'bar';
@@ -558,7 +565,7 @@ function startTracker() {
     var rows = people.map(function (p) {
       var best = null; P.forEach(function (x) { var a = p.acc[x[1]]; if (a && a.status !== 'notfound') { var d = lastPosted(a); if (d && (!best || d > best)) best = d; } });
       return { p: p, best: best };
-    }).sort(function (a, b) { if (a.best === b.best) return a.p.name.localeCompare(b.p.name); if (!a.best) return 1; if (!b.best) return -1; return a.best < b.best ? 1 : -1; });
+    }).sort(function (a, b) { var pc = pinCmp(a.p.name, b.p.name); if (pc) return pc; if (a.best === b.best) return a.p.name.localeCompare(b.p.name); if (!a.best) return 1; if (!b.best) return -1; return a.best < b.best ? 1 : -1; });
     var today = manilaDay(0), n7 = 0, n1 = 0;
     rows.forEach(function (r) { if (!r.best) return; var p = r.best.split('-'), t = today.split('-'); var ago = Math.round((Date.UTC(+t[0], +t[1] - 1, +t[2]) - Date.UTC(+p[0], +p[1] - 1, +p[2])) / 864e5); if (ago <= 1) n1++; if (ago <= 7) n7++; });
     document.getElementById('ldpSum').textContent = n1 + ' of ' + rows.length + ' posted today or yesterday \u00b7 ' + n7 + ' in the last 7 days';
@@ -567,13 +574,13 @@ function startTracker() {
       var i = 0;
       rows.forEach(function (r) {
         if (f && r.p.name.toLowerCase().indexOf(f) < 0) return;
-        var tr = tb.insertRow(); i++;
-        tr.insertCell().textContent = String(i);
-        var n = tr.insertCell(); n.className = 'name'; n.textContent = r.p.name;
+        var pin = isPin(r.p.name); var tr = tb.insertRow(); if (pin) tr.classList.add('pinned'); else i++;
+        tr.insertCell().textContent = pin ? '\u2605' : String(i);
+        var n = tr.insertCell(); n.className = 'name'; n.textContent = r.p.name; if (pin) { var bd = document.createElement('span'); bd.className = 'offb'; bd.textContent = 'Official'; n.appendChild(bd); }
         P.forEach(function (x, j) { cellLdp(tr, r.p.acc[x[1]], j === 0); });
         cellLdp(tr, r.best ? { days: (function () { var o = {}; o[r.best] = [0, 1]; return o; })(), status: 'ok' } : null, true);
       });
-      if (!i) { var td0 = tb.insertRow().insertCell(); td0.colSpan = 6; td0.className = 'none'; td0.textContent = 'No one matches that search.'; }
+      if (!tb.rows.length) { var td0 = tb.insertRow().insertCell(); td0.colSpan = 6; td0.className = 'none'; td0.textContent = 'No one matches that search.'; }
     }
     q.oninput = draw; draw();
   }
@@ -587,9 +594,9 @@ function startTracker() {
       var month = 0; for (var m = 0; m < dom; m++) if (personDay(p, dayKey(m)) === 'y') month++;
       return { name: p.name, today: t, streak: streak, week: week, month: month };
     });
-    rows.sort(function (a, b) { return b.streak - a.streak || b.month - a.month || (a.today === 'y' ? -1 : 0) - (b.today === 'y' ? -1 : 0) || a.name.localeCompare(b.name); });
+    rows.sort(function (a, b) { return pinCmp(a.name, b.name) || b.streak - a.streak || b.month - a.month || (a.today === 'y' ? -1 : 0) - (b.today === 'y' ? -1 : 0) || a.name.localeCompare(b.name); });
     var posted = rows.filter(function (r) { return r.today === 'y'; }).length;
-    var best = rows[0];
+    var best = rows.filter(function (r) { return !isPin(r.name); })[0];
     var avg = rows.length ? Math.round(rows.reduce(function (s, r) { return s + r.month; }, 0) / rows.length * 10) / 10 : 0;
     var st = document.getElementById('lbStats'); st.textContent = '';
     [[posted + ' / ' + rows.length, 'posted today'], [best && best.streak ? best.streak + ' 🔥' : '—', 'longest streak' + (best && best.streak ? ' · ' + best.name : '')], [avg + ' / ' + dom, 'avg days posted this month']].forEach(function (x) {
@@ -604,12 +611,13 @@ function startTracker() {
     function draw() {
       var q = (document.getElementById('lbq').value || '').trim().toLowerCase();
       tb.textContent = '';
-      var rank = 0, prev = null;
+      var rank = 0, prev = null, pos = 0;
       rows.forEach(function (r, i) {
-        var key = r.streak + ':' + r.month; if (key !== prev) { rank = i + 1; prev = key; }
-        var tr = tb.insertRow(); if (q && r.name.toLowerCase().indexOf(q) >= 0) tr.className = 'me';
-        var c0 = tr.insertCell(); c0.className = 'rank'; c0.textContent = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : '#' + rank;
-        var c1 = tr.insertCell(); c1.className = 'name'; c1.textContent = r.name;
+        var pin = isPin(r.name);
+        if (!pin) { pos++; var key = r.streak + ':' + r.month; if (key !== prev) { rank = pos; prev = key; } }
+        var tr = tb.insertRow(); if (q && r.name.toLowerCase().indexOf(q) >= 0) tr.className = 'me'; if (pin) tr.classList.add('pinned');
+        var c0 = tr.insertCell(); c0.className = 'rank'; c0.textContent = pin ? '\u2605' : rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : '#' + rank;
+        var c1 = tr.insertCell(); c1.className = 'name'; c1.textContent = r.name; if (pin) { var bd = document.createElement('span'); bd.className = 'offb'; bd.textContent = 'Official'; c1.appendChild(bd); }
         var c2 = tr.insertCell(); var ch = document.createElement('span');
         ch.className = 'pchip ' + (r.today === 'y' ? 'yes' : r.today === 'n' ? 'no' : 'unk');
         ch.textContent = r.today === 'y' ? '✓ Posted' : r.today === 'n' ? '✗ Not yet' : 'unknown'; c2.appendChild(ch);
@@ -653,7 +661,7 @@ function startTracker() {
       return { name: p.name, cells: cells, overall: anyYes ? 'yes' : anyKnown ? 'no' : 'unk' };
     });
     var order = { no: 0, unk: 1, yes: 2 };
-    rows.sort(function (a, b) { return order[a.overall] - order[b.overall] || a.name.localeCompare(b.name); });
+    rows.sort(function (a, b) { return pinCmp(a.name, b.name) || order[a.overall] - order[b.overall] || a.name.localeCompare(b.name); });
     var posted = rows.filter(function (r) { return r.overall === 'yes'; }).length;
     var sum = document.getElementById('postSum'); sum.textContent = '';
     var bb = document.createElement('b'); bb.textContent = posted + ' of ' + rows.length;
@@ -661,8 +669,8 @@ function startTracker() {
     var upd = new Date(D.updatedAt); if (!isNaN(upd)) sum.appendChild(document.createTextNode(' \u00b7 checked ' + upd.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' \u2014 posts after that show at the next update'));
     tb.textContent = '';
     rows.forEach(function (r) {
-      var tr = tb.insertRow();
-      var n = tr.insertCell(); n.className = 'name'; n.textContent = r.name;
+      var tr = tb.insertRow(); if (isPin(r.name)) tr.classList.add('pinned');
+      var n = tr.insertCell(); n.className = 'name'; n.textContent = r.name; if (isPin(r.name)) { var bdp = document.createElement('span'); bdp.className = 'offb'; bdp.textContent = 'Official'; n.appendChild(bdp); }
       r.cells.forEach(function (c) {
         var td = tr.insertCell();
         if (c.k === 'none') { td.textContent = '\u2014'; td.className = 'none'; return; }
