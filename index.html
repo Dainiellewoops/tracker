@@ -87,6 +87,10 @@
   .cmflag{border:1px solid var(--bad);border-radius:10px;padding:8px 12px;font-size:13px;background:rgba(255,80,80,.06)}
   .cmflag a{color:var(--accent)}
   .cmflag .cat{color:var(--bad);font-weight:600}
+  .cmq{margin-top:6px;padding:6px 10px;border-left:3px solid var(--bad);background:rgba(0,0,0,.25);border-radius:6px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+  .cmtag{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--bad)}
+  .cmtx{font-style:italic}
+  .cmen{font-size:12px;opacity:.75;flex-basis:100%}
   td.ldp .ldpd{font-weight:600}
   td.ldp .ldpa{font-size:11px;opacity:.8}
   td.ldp.fresh{color:var(--ok)}
@@ -302,7 +306,7 @@
           <tbody id="cmRows"></tbody>
         </table>
       </div>
-      <p class="foot" id="cmFoot">Checks the comments on each video posted in the period shown above. A bad comment is one with swear words, scam or fake claims (“scam”, “it’s a lie”, “fake”), or something negative about GainzAlgo (“doesn’t work”, “lost money”, “gambling”, pushing another tool), in English, Tagalog and other languages. The comments themselves aren’t shown here; click the video link to read them. YouTube checks Shorts only. The creator’s own comments don’t count.</p>
+      <p class="foot" id="cmFoot">Checks the comments on each video posted in the period shown above. A bad comment is one with swear words, scam or fake claims (“scam”, “it’s a lie”, “fake”), or something negative about GainzAlgo (“doesn’t work”, “lost money”, “gambling”, pushing another tool), in English, Tagalog and other languages. Flagged comments are shown with an English translation when needed (usernames left out, swear words starred out); click the video link to see them on the post. YouTube checks Shorts only. The creator’s own comments don’t count.</p>
     </div>
   </div>
 
@@ -639,6 +643,7 @@ function startTracker() {
     }
     q.oninput = draw; draw();
   }
+  function starOut(t) { return String(t || '').replace(/\b(fuck\w*|shit\w*|bitch\w*|asshole|bastard|motherf\w*|dickhead|pussy|putang\w*|tangina|gago|bobo|tanga|ulol|tarantado|pakyu|kupal|punyeta|puta|mierda|pendejo)\b/gi, function (w) { return w[0] + w.slice(1).replace(/./g, '*'); }); }
   function renderComments(people) {
     var tb = document.getElementById('cmRows'), q = document.getElementById('cmq');
     if (!tb) return;
@@ -660,6 +665,13 @@ function startTracker() {
       var c = document.createElement('span'); c.className = 'cat'; c.textContent = catTxt(f.v); d.appendChild(c);
       d.appendChild(document.createTextNode(' \u00b7 '));
       var a = document.createElement('a'); a.href = f.v.u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open video'; d.appendChild(a);
+      (f.v.bad || []).forEach(function (bc) {
+        var q = document.createElement('div'); q.className = 'cmq';
+        var tg = document.createElement('span'); tg.className = 'cmtag'; tg.textContent = bc.k === 's' ? 'swear' : bc.k === 'x' ? 'scam/fake' : 'negative'; q.appendChild(tg);
+        var tx = document.createElement('span'); tx.className = 'cmtx'; tx.dir = 'auto'; tx.textContent = '\u201c' + starOut(bc.t) + '\u201d'; q.appendChild(tx);
+        if (bc.en) { var en = document.createElement('span'); en.className = 'cmen'; en.textContent = 'English: ' + starOut(bc.en); q.appendChild(en); }
+        d.appendChild(q);
+      });
       fEl.appendChild(d);
     });
     if (C && !flags.length) { var ok = document.createElement('div'); ok.className = 'cmok'; ok.textContent = '\u2713 No bad comments found in this period.'; fEl.appendChild(ok); }
