@@ -88,6 +88,8 @@
   .cmflag a{color:var(--accent)}
   .cmflag .cat{color:var(--bad);font-weight:600}
   .cmq{margin-top:6px;padding:6px 10px;border-left:3px solid var(--bad);background:rgba(0,0,0,.25);border-radius:6px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+  .cmchk{margin:-4px 0 10px;font-size:12px;color:var(--muted)}
+  .cmchk b{color:var(--fg)}
   .cmtag{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--bad)}
   .cmtx{font-style:italic}
   .cmen{font-size:12px;opacity:.75;flex-basis:100%}
@@ -297,8 +299,10 @@
       <div class="ph">
         <h2>Comments <span class="g">· Bad comments &amp; pinned</span></h2>
         <input id="cmq" type="search" placeholder="Find your name…" aria-label="Find your name" style="font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg)">
+        <button class="refresh" id="cmRefresh" type="button" title="Load the newest comment check">↻ Refresh</button>
         <span class="psum" id="cmSum"></span>
       </div>
+      <p class="cmchk" id="cmChecked"></p>
       <div id="cmFlags"></div>
       <div class="tablewrap">
         <table>
@@ -658,6 +662,18 @@ function startTracker() {
       return { p: p, bad: bad };
     }).sort(function (a, b) { var pc = pinCmp(a.p.name, b.p.name); if (pc) return pc; if (a.bad !== b.bad) return b.bad - a.bad; return a.p.name.localeCompare(b.p.name); });
     document.getElementById('cmSum').textContent = C ? (md(C.from) + '\u2013' + md(C.to) + ' \u00b7 ' + totV + ' videos \u00b7 ' + totC + ' comments \u00b7 ' + totB + ' bad') : 'Not checked yet';
+    var chk = document.getElementById('cmChecked');
+    if (chk) {
+      chk.textContent = '';
+      if (C && C.checkedAt) {
+        var cw = new Date(C.checkedAt), mins = Math.max(0, Math.round((Date.now() - cw) / 60000));
+        var ago = mins < 1 ? 'just now' : mins < 60 ? mins + ' min ago' : mins < 1440 ? Math.round(mins / 60) + ' h ago' : Math.round(mins / 1440) + ' days ago';
+        chk.appendChild(document.createTextNode('Comments last checked: '));
+        var bb = document.createElement('b'); bb.textContent = cw.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' (' + ago + ')'; chk.appendChild(bb);
+        chk.appendChild(document.createTextNode(' \u00b7 re-checked every hour, so a deleted comment drops off within about an hour. Press \u21bb Refresh to load the newest check.'));
+        if (mins > 120) { chk.style.color = 'var(--warnc)'; } else chk.style.color = '';
+      }
+    }
     var fEl = document.getElementById('cmFlags'); fEl.textContent = ''; fEl.className = 'cmflags';
     flags.sort(function (a, b) { return a.v.d < b.v.d ? 1 : -1; }).forEach(function (f) {
       var d = document.createElement('div'); d.className = 'cmflag';
@@ -883,9 +899,12 @@ function startTracker() {
   })();
   // Refresh button: fetch the newest data.js (view counts), then re-read the sheet.
   var btn = document.getElementById('refreshBtn');
-  if (btn) btn.onclick = function () {
-    btn.disabled = true; btn.textContent = 'Refreshing\u2026';
-    var finish = function () { btn.disabled = false; btn.textContent = '\u21bb Refresh'; };
+  var cmb = document.getElementById('cmRefresh');
+  if (cmb) cmb.onclick = function () { if (btn) btn.onclick(cmb); };
+  if (btn) btn.onclick = function (who) {
+    var bs = [btn, cmb].filter(Boolean);
+    bs.forEach(function (b) { b.disabled = true; b.textContent = 'Refreshing\u2026'; });
+    var finish = function () { bs.forEach(function (b) { b.disabled = false; b.textContent = '\u21bb Refresh'; }); };
     var s = document.createElement('script');
     s.src = 'data.js?t=' + Date.now();
     s.onload = function () { D = window.TRACKER_DATA || D; A = D.accounts || {}; load(finish); };
