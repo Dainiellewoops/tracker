@@ -310,7 +310,7 @@
           <tbody id="cmRows"></tbody>
         </table>
       </div>
-      <p class="foot" id="cmFoot">Checks the comments on each video posted in the period shown above. A bad comment is one with swear words, scam or fake claims (“scam”, “it’s a lie”, “fake”), something negative about GainzAlgo (“doesn’t work”, “lost money”, “gambling”, pushing another tool), or saying it’s a demo account (“nice demo”, “demo account”), in English, Tagalog and other languages. Flagged comments are shown with an English translation when needed (usernames left out, swear words starred out); click the video link to see them on the post. YouTube checks Shorts only. The creator’s own comments don’t count.</p>
+      <p class="foot" id="cmFoot">Checks the comments on each video posted in the period shown above. A bad comment is one that contains a word from the GainzAlgo bad-word list (for example scam, fake, lie, cap, trash, history, backtest, refund, lol, haha, no, not, why, 💀 🤡 🧢 😂), or says it’s a demo account; each flagged comment shows the word that caught it, in English, Tagalog and other languages. Flagged comments are shown with an English translation when needed (usernames left out, swear words starred out); click the video link to see them on the post. YouTube checks Shorts only. The creator’s own comments don’t count.</p>
     </div>
   </div>
 
@@ -683,7 +683,7 @@ function startTracker() {
       var a = document.createElement('a'); a.href = f.v.u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open video'; d.appendChild(a);
       (f.v.bad || []).forEach(function (bc) {
         var q = document.createElement('div'); q.className = 'cmq';
-        var tg = document.createElement('span'); tg.className = 'cmtag'; tg.textContent = bc.k === 's' ? 'swear' : bc.k === 'x' ? 'scam/fake' : bc.k === 'd' ? 'demo' : 'negative'; q.appendChild(tg);
+        var tg = document.createElement('span'); tg.className = 'cmtag'; tg.textContent = (bc.k === 's' ? 'swear' : bc.k === 'x' ? 'scam/fake' : bc.k === 'd' ? 'demo' : 'negative') + (bc.w ? ' \u00b7 ' + bc.w : ''); q.appendChild(tg);
         var tx = document.createElement('span'); tx.className = 'cmtx'; tx.dir = 'auto'; tx.textContent = '\u201c' + starOut(bc.t) + '\u201d'; q.appendChild(tx);
         if (bc.en) { var en = document.createElement('span'); en.className = 'cmen'; en.textContent = 'English: ' + starOut(bc.en); q.appendChild(en); }
         d.appendChild(q);
