@@ -653,12 +653,12 @@ function startTracker() {
     if (!tb) return;
     var C = D.comments || null, CA = (C && C.acc) || {};
     var md = function (d) { var p = d.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
-    var catTxt = function (v) { var a = []; if (v.s) a.push(v.s + ' swear'); if (v.x) a.push(v.x + ' scam/fake'); if (v.g) a.push(v.g + ' negative'); if (v.d) a.push(v.d + ' demo'); return a.join(', '); };
+    var catTxt = function (v) { var a = []; if (v.s) a.push(v.s + ' swear'); if (v.x) a.push(v.x + ' scam/fake'); if (v.g) a.push(v.g + ' negative'); if (v.m) a.push(v.m + ' demo'); return a.join(', '); };
     var listFor = function (p, plat) { var a = p.acc[plat]; if (!a || a.note || !a.handle) return null; return CA[plat + ':' + String(a.handle).toLowerCase()] || CA[plat + ':' + a.handle] || null; };
     var totV = 0, totC = 0, totB = 0, flags = [];
     var rows = people.map(function (p) {
       var bad = 0;
-      P.forEach(function (x) { var L = listFor(p, x[1]); if (!L) return; L.forEach(function (v) { totV++; totC += v.n || 0; var b = (v.s || 0) + (v.x || 0) + (v.g || 0) + (v.d || 0); if (b) { bad += b; totB += b; flags.push({ p: p, plat: x[2], v: v }); } }); });
+      P.forEach(function (x) { var L = listFor(p, x[1]); if (!L) return; L.forEach(function (v) { totV++; totC += v.n || 0; var b = (v.s || 0) + (v.x || 0) + (v.g || 0) + (v.m || 0); if (b) { bad += b; totB += b; flags.push({ p: p, plat: x[2], v: v }); } }); });
       return { p: p, bad: bad };
     }).sort(function (a, b) { var pc = pinCmp(a.p.name, b.p.name); if (pc) return pc; if (a.bad !== b.bad) return b.bad - a.bad; return a.p.name.localeCompare(b.p.name); });
     document.getElementById('cmSum').textContent = C ? (md(C.from) + '\u2013' + md(C.to) + ' \u00b7 ' + totV + ' videos \u00b7 ' + totC + ' comments \u00b7 ' + totB + ' bad') : 'Not checked yet';
@@ -683,7 +683,7 @@ function startTracker() {
       var a = document.createElement('a'); a.href = f.v.u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open video'; d.appendChild(a);
       (f.v.bad || []).forEach(function (bc) {
         var q = document.createElement('div'); q.className = 'cmq';
-        var tg = document.createElement('span'); tg.className = 'cmtag'; tg.textContent = (bc.k === 's' ? 'swear' : bc.k === 'x' ? 'scam/fake' : bc.k === 'd' ? 'demo' : 'negative') + (bc.w ? ' \u00b7 ' + bc.w : ''); q.appendChild(tg);
+        var tg = document.createElement('span'); tg.className = 'cmtag'; tg.textContent = (bc.k === 's' ? 'swear' : bc.k === 'x' ? 'scam/fake' : bc.k === 'm' ? 'demo' : 'negative') + (bc.w ? ' \u00b7 ' + bc.w : ''); q.appendChild(tg);
         var tx = document.createElement('span'); tx.className = 'cmtx'; tx.dir = 'auto'; tx.textContent = '\u201c' + starOut(bc.t) + '\u201d'; q.appendChild(tx);
         if (bc.en) { var en = document.createElement('span'); en.className = 'cmen'; en.textContent = 'English: ' + starOut(bc.en); q.appendChild(en); }
         d.appendChild(q);
@@ -699,7 +699,7 @@ function startTracker() {
       if (!on) { td.textContent = 'not checked yet'; td.classList.add('none'); return; }
       var L = listFor(p, plat) || [];
       if (!L.length) { td.textContent = 'no videos'; td.classList.add('none'); td.title = 'No videos posted in this period'; return; }
-      var n = 0, b = 0, bl = []; L.forEach(function (v) { n += v.n || 0; var k = (v.s || 0) + (v.x || 0) + (v.g || 0) + (v.d || 0); if (k) { b += k; bl.push(v); } });
+      var n = 0, b = 0, bl = []; L.forEach(function (v) { n += v.n || 0; var k = (v.s || 0) + (v.x || 0) + (v.g || 0) + (v.m || 0); if (k) { b += k; bl.push(v); } });
       var s1 = document.createElement('div'); s1.className = 'cmv'; s1.textContent = L.length + ' video' + (L.length === 1 ? '' : 's') + ' \u00b7 ' + n + ' comment' + (n === 1 ? '' : 's'); td.appendChild(s1);
       var s2 = document.createElement('div');
       if (b) { s2.className = 'cmbad'; s2.textContent = '\u26a0\ufe0f ' + b + ' bad '; bl.forEach(function (v, i) { var l = document.createElement('a'); l.href = v.u; l.target = '_blank'; l.rel = 'noopener'; l.textContent = md(v.d); l.title = catTxt(v); s2.appendChild(l); }); }
