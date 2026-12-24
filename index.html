@@ -162,6 +162,7 @@
   tr.me td{background:rgba(31,224,138,.08)}
   .foot{color:var(--muted);font-size:12px;margin-top:18px}
   .err{background:var(--panel);border:1px solid var(--bad);color:var(--bad);padding:14px;border-radius:10px}
+.acc2{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.15)}
 </style>
 </head>
 <body>
@@ -338,7 +339,7 @@
 <script>
 function startTracker() {
 (function () {
-  var SHEET_CSV = 'https://docs.google.com/spreadsheets/d/1ZbFSFi7BgEX57UyRQGs683OmTdAyy8zFkplp_2gntoA/gviz/tq?tqx=out:csv&gid=0';
+  var SHEET_CSV = 'https://docs.google.com/spreadsheets/d/1ZbFSFi7BgEX57UyRQGs683OmTdAyy8zFkplp_2gntoA/gviz/tq?tqx=out:csv&gid=2018019836';
   var D = window.TRACKER_DATA || { accounts: {} };
   var A = D.accounts || {};
   var sub = document.getElementById('sub');
@@ -361,6 +362,8 @@ function startTracker() {
   function hasCorrect(a) { return linksOf(a).some(isCorrect); }
   function textHasCorrect(a) { return typeof a.bio === 'string' && a.bio.toLowerCase().replace(/https?:\/\/(www\.)?/g, '').split(/\s+/).some(function (w) { return isCorrect(w.replace(/[.,!)]+$/, '')); }); }
   function sheetLink(plat, raw) { var m = (window.TRACKER_DATA || {}).sheetLinks || {}; return m[plat + ':' + String(raw || '').trim().toLowerCase()] || null; }
+  function accs(p, plat) { return [p.acc[plat]].concat((p.ex && p.ex[plat]) || []).filter(Boolean); }
+  function liveAcc(p, plat) { var L = accs(p, plat), best = null, bd = null; L.forEach(function (a) { if (a.note || a.status === 'notfound') return; var d = lastPosted(a); if (!best || (d && (!bd || d > bd))) { best = a; bd = d; } }); return best || L[0] || null; }
   // ---- Date range ----
   var PERIOD = { key: 'all', from: null, to: null };
   function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -418,8 +421,9 @@ function startTracker() {
     var people = [];
     rows.slice(1).forEach(function (r) {
       var name = String(r[cName] || '').trim();
-      if (!name) return;
-      var p = { name: name, total: 0, tt: 0, ig: 0, yt: 0, acc: {} };
+      var extraOf = null;
+      if (!name) { if (!people.length) return; extraOf = people[people.length - 1]; }
+      var p = extraOf ? { name: extraOf.name, total: 0, tt: 0, ig: 0, yt: 0, acc: {} } : { name: name, total: 0, tt: 0, ig: 0, yt: 0, acc: {}, ex: {} };
       P.forEach(function (x) {
         var ci = cols[x[1]];
         var h = ci >= 0 ? toHandle(sheetLink(x[1], r[ci]) || r[ci], x[1]) : null;
@@ -435,6 +439,10 @@ function startTracker() {
         var v = a.status === 'ok' && a.views != null ? Number(a.views) : 0;  // period-adjusted above
         p[x[0]] = v; p.total += v;
       });
+      if (extraOf) {
+        P.forEach(function (x) { var e = p.acc[x[1]]; if (!e || e.note) return; if (!extraOf.acc[x[1]]) { extraOf.acc[x[1]] = e; } else { (extraOf.ex[x[1]] = extraOf.ex[x[1]] || []).push(e); } extraOf[x[0]] += p[x[0]]; extraOf.total += p[x[0]]; });
+        return;
+      }
       people.push(p);
     });
     return people;
@@ -448,9 +456,9 @@ function startTracker() {
       var k = document.createElement('div'); k.className = 'k';
       if (t[2]) { var d = document.createElement('span'); d.className = 'dot'; d.style.background = t[2]; k.appendChild(d); }
       k.appendChild(document.createTextNode(t[0]));
-      var v = document.createElement('div'); v.className = 'v'; if (t[1] === 'BROKEN') { var nb = 0; people.forEach(function (p) { P.forEach(function (x) { var a = p.acc[x[1]]; if (a && a.status === 'notfound') nb++; }); }); v.textContent = String(nb); if (nb) v.style.color = 'var(--bad)'; v.title = nb + ' account links in the sheet point to accounts that don\u2019t exist'; }
+      var v = document.createElement('div'); v.className = 'v'; if (t[1] === 'BROKEN') { var nb = 0; people.forEach(function (p) { P.forEach(function (x) { accs(p, x[1]).forEach(function (a) { if (a.status === 'notfound') nb++; }); }); }); v.textContent = String(nb); if (nb) v.style.color = 'var(--bad)'; v.title = nb + ' account links in the sheet point to accounts that don\u2019t exist'; }
       else if (t[1] === 'FOL') { var big = 0, chk = 0, bigNo = [], small = []; people.forEach(function (p) { var a = p.acc.tiktok; if (!a || a.note || a.status === 'notfound' || typeof a.followers !== 'number') return; chk++; if (a.followers >= 1000) { big++; if (!hasCorrect(a)) bigNo.push(p.name + ' (@' + a.handle + ', ' + fmt(a.followers) + ')'); } else small.push(p.name + ' (@' + a.handle + ', ' + fmt(a.followers) + ')'); }); v.textContent = big + ' / ' + chk; v.title = big + ' of ' + chk + ' TikTok accounts have 1,000+ followers (TikTok only allows a clickable bio link from 1,000 followers)' + (bigNo.length ? '\n1K+ but missing the correct link:\n' + bigNo.join('\n') : '') + (small.length ? '\nUnder 1,000:\n' + small.join('\n') : ''); var sub2 = document.createElement('div'); sub2.className = 'sub'; sub2.textContent = bigNo.length ? bigNo.length + ' with 1K+ still missing the link' : (chk ? (big ? 'all 1K+ accounts have the link' : 'none can add a link yet') : 'not checked yet'); c.appendChild(k); c.appendChild(v); c.appendChild(sub2); tEl.appendChild(c); return; }
-      else if (String(t[1]).indexOf('BIO:') === 0) { var plat = t[1].slice(4), withL = 0, checked = 0, miss = [], inText = []; people.forEach(function (p) { var a = p.acc[plat]; if (!a || a.note || a.status === 'notfound' || a.bioLink === undefined) return; checked++; if (hasCorrect(a)) withL++; else if (textHasCorrect(a)) inText.push(p.name + ' (@' + a.handle + ')'); else miss.push(p.name + ' (@' + a.handle + ')'); }); v.textContent = withL + ' / ' + checked; if (checked && withL === checked) v.style.color = 'var(--ok)'; v.title = withL + ' of ' + checked + ' checked accounts link to ' + CORRECT_LINK + (inText.length ? '\nLink only written in bio text (not clickable):\n' + inText.join('\n') : '') + (miss.length ? '\nMissing or wrong:\n' + miss.join('\n') : ''); var sub = document.createElement('div'); sub.className = 'sub'; sub.textContent = (inText.length ? inText.length + ' in bio text \u00b7 ' : '') + (miss.length ? miss.length + ' missing or wrong' : (checked ? (inText.length ? 'rest correct' : 'all correct') : 'not checked yet')); c.appendChild(k); c.appendChild(v); c.appendChild(sub); tEl.appendChild(c); return; }
+      else if (String(t[1]).indexOf('BIO:') === 0) { var plat = t[1].slice(4), withL = 0, checked = 0, miss = [], inText = []; people.forEach(function (p) { accs(p, plat).forEach(function (a) { if (!a || a.note || a.status === 'notfound' || a.bioLink === undefined) return; checked++; if (hasCorrect(a)) withL++; else if (textHasCorrect(a)) inText.push(p.name + ' (@' + a.handle + ')'); else miss.push(p.name + ' (@' + a.handle + ')'); }); }); v.textContent = withL + ' / ' + checked; if (checked && withL === checked) v.style.color = 'var(--ok)'; v.title = withL + ' of ' + checked + ' checked accounts link to ' + CORRECT_LINK + (inText.length ? '\nLink only written in bio text (not clickable):\n' + inText.join('\n') : '') + (miss.length ? '\nMissing or wrong:\n' + miss.join('\n') : ''); var sub = document.createElement('div'); sub.className = 'sub'; sub.textContent = (inText.length ? inText.length + ' in bio text \u00b7 ' : '') + (miss.length ? miss.length + ' missing or wrong' : (checked ? (inText.length ? 'rest correct' : 'all correct') : 'not checked yet')); c.appendChild(k); c.appendChild(v); c.appendChild(sub); tEl.appendChild(c); return; }
       else { v.textContent = t[0] === 'People tracked' ? fmt(t[1]) : short(t[1]); v.title = fmt(t[1]); }
       c.appendChild(k); c.appendChild(v); tEl.appendChild(c);
     });
@@ -466,8 +474,12 @@ function startTracker() {
 
     var sortKey = window.__sortKey || 'total';
     var q = document.getElementById('q'), sel = document.getElementById('sortSel'), tb = document.getElementById('rows'), tb2 = document.getElementById('rowsViews');
-    function cellLink(tr, a, first) {
+    function cellLink(tr, a, first, ex) {
       var td = tr.insertCell(); if (first) td.className = 'sep';
+      fillLink(td, a, tr);
+      (ex || []).forEach(function (e) { var d2 = document.createElement('div'); d2.className = 'acc2'; td.appendChild(d2); fillLink(d2, e, tr); });
+    }
+    function fillLink(td, a, tr) {
       if (!a) { td.textContent = '—'; td.classList.add('none'); return; }
       if (a.note) { td.textContent = a.note; td.classList.add('none'); return; }
       var link = document.createElement('a'); link.href = a.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
@@ -512,8 +524,12 @@ function startTracker() {
         td.appendChild(dt);
       }
     }
-    function cellViews(tr, a, first) {
+    function cellViews(tr, a, first, ex) {
       var td = tr.insertCell(); td.className = 'num' + (first ? ' sep' : '');
+      fillViews(td, a);
+      (ex || []).forEach(function (e) { var d2 = document.createElement('div'); d2.className = 'acc2'; var hl = document.createElement('span'); hl.className = 'vids'; hl.textContent = '@' + e.handle; d2.appendChild(hl); td.appendChild(d2); fillViews(d2, e); });
+    }
+    function fillViews(td, a) {
       if (!a || a.note) { td.textContent = '—'; td.classList.add('none'); return; }
       if (a.status === 'notfound') { td.classList.add('broken'); var w = document.createElement('span'); w.className = 'warn'; w.textContent = 'not found'; td.appendChild(w); return; }
       if (a.noDates) { var nd = document.createElement('span'); nd.className = 'nodates'; nd.textContent = 'no dates yet'; nd.title = 'Posting dates for this account haven\u2019t been collected yet'; td.appendChild(nd); return; }
@@ -544,7 +560,7 @@ function startTracker() {
       var list = people.filter(function (r) {
         if (!term) return true;
         if (r.name.toLowerCase().indexOf(term) >= 0) return true;
-        return P.some(function (x) { var a = r.acc[x[1]]; return a && a.handle && a.handle.toLowerCase().indexOf(term.replace(/^@/, '')) >= 0; });
+        return P.some(function (x) { return accs(r, x[1]).some(function (a) { return a.handle && a.handle.toLowerCase().indexOf(term.replace(/^@/, '')) >= 0; }); });
       }).sort(function (a, b) { return pinCmp(a.name, b.name) || (sortKey === 'name' ? a.name.localeCompare(b.name) : (b[sortKey] - a[sortKey] || a.name.localeCompare(b.name))); });
       tb.textContent = ''; tb2.textContent = '';
       if (!list.length) { [[tb, 5], [tb2, 7]].forEach(function (z) { var td0 = z[0].insertRow().insertCell(); td0.colSpan = z[1]; td0.className = 'none'; td0.textContent = 'No one matches that search.'; }); return; }
@@ -554,11 +570,11 @@ function startTracker() {
         var tr0 = tb.insertRow(); if (pin) tr0.classList.add('pinned');
         tr0.insertCell().textContent = pin ? '\u2605' : String(rank);
         var n0 = tr0.insertCell(); n0.className = 'name'; n0.textContent = r.name; if (pin) { var bd0 = document.createElement('span'); bd0.className = 'offb'; bd0.textContent = 'Official'; n0.appendChild(bd0); }
-        P.forEach(function (x, j) { cellLink(tr0, r.acc[x[1]], j === 0); });
+        P.forEach(function (x, j) { cellLink(tr0, r.acc[x[1]], j === 0, r.ex && r.ex[x[1]]); });
         var tr = tb2.insertRow(); if (pin) tr.classList.add('pinned');
         tr.insertCell().textContent = pin ? '\u2605' : String(rank);
         var n = tr.insertCell(); n.className = 'name'; n.textContent = r.name; if (pin) { var bd1 = document.createElement('span'); bd1.className = 'offb'; bd1.textContent = 'Official'; n.appendChild(bd1); }
-        P.forEach(function (x, j) { cellViews(tr, r.acc[x[1]], j === 0); });
+        P.forEach(function (x, j) { cellViews(tr, r.acc[x[1]], j === 0, r.ex && r.ex[x[1]]); });
         var t = tr.insertCell(); t.className = 'num tot'; t.textContent = fmt(r.total);
         var bc = tr.insertCell(); var bar = document.createElement('div'); bar.className = 'bar';
         if (r.total > 0) P.forEach(function (x) {
@@ -591,11 +607,14 @@ function startTracker() {
   function personDay(p, day) {
     var known = false;
     for (var i = 0; i < P.length; i++) {
-      var a = p.acc[P[i][1]];
-      if (!a || a.note || a.status === 'notfound' || !a.days) continue;
-      if (P[i][1] === 'youtube' && a.daysFrom && day < a.daysFrom) continue;
-      known = true;
-      var b = a.days[day]; if (b && b[1] > 0) return 'y';
+      var LL = accs(p, P[i][1]);
+      for (var k = 0; k < LL.length; k++) {
+        var a = LL[k];
+        if (!a || a.note || a.status === 'notfound' || !a.days) continue;
+        if (P[i][1] === 'youtube' && a.daysFrom && day < a.daysFrom) continue;
+        known = true;
+        var b = a.days[day]; if (b && b[1] > 0) return 'y';
+      }
     }
     return known ? 'n' : 'u';
   }
@@ -626,7 +645,7 @@ function startTracker() {
     var tb = document.getElementById('ldpRows'), q = document.getElementById('ldpq');
     if (!tb) return;
     var rows = people.map(function (p) {
-      var best = null; P.forEach(function (x) { var a = p.acc[x[1]]; if (a && a.status !== 'notfound') { var d = lastPosted(a); if (d && (!best || d > best)) best = d; } });
+      var best = null; P.forEach(function (x) { accs(p, x[1]).forEach(function (a) { if (a.status !== 'notfound') { var d = lastPosted(a); if (d && (!best || d > best)) best = d; } }); });
       return { p: p, best: best };
     }).sort(function (a, b) { var pc = pinCmp(a.p.name, b.p.name); if (pc) return pc; if (a.best === b.best) return a.p.name.localeCompare(b.p.name); if (!a.best) return 1; if (!b.best) return -1; return a.best < b.best ? 1 : -1; });
     var today = manilaDay(0), n7 = 0, n1 = 0;
@@ -640,7 +659,7 @@ function startTracker() {
         var pin = isPin(r.p.name); var tr = tb.insertRow(); if (pin) tr.classList.add('pinned'); else i++;
         tr.insertCell().textContent = pin ? '\u2605' : String(i);
         var n = tr.insertCell(); n.className = 'name'; n.textContent = r.p.name; if (pin) { var bd = document.createElement('span'); bd.className = 'offb'; bd.textContent = 'Official'; n.appendChild(bd); }
-        P.forEach(function (x, j) { cellLdp(tr, r.p.acc[x[1]], j === 0); });
+        P.forEach(function (x, j) { cellLdp(tr, liveAcc(r.p, x[1]), j === 0); });
         cellLdp(tr, r.best ? { days: (function () { var o = {}; o[r.best] = [0, 1]; return o; })(), status: 'ok' } : null, true);
       });
       if (!tb.rows.length) { var td0 = tb.insertRow().insertCell(); td0.colSpan = 6; td0.className = 'none'; td0.textContent = 'No one matches that search.'; }
@@ -654,7 +673,7 @@ function startTracker() {
     var C = D.comments || null, CA = (C && C.acc) || {};
     var md = function (d) { var p = d.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
     var catTxt = function (v) { var a = []; if (v.s) a.push(v.s + ' swear'); if (v.x) a.push(v.x + ' scam/fake'); if (v.g) a.push(v.g + ' negative'); if (v.m) a.push(v.m + ' demo'); return a.join(', '); };
-    var listFor = function (p, plat) { var a = p.acc[plat]; if (!a || a.note || !a.handle) return null; return CA[plat + ':' + String(a.handle).toLowerCase()] || CA[plat + ':' + a.handle] || null; };
+    var listFor = function (p, plat) { var out = null; accs(p, plat).forEach(function (a) { if (a.note || !a.handle) return; var L = CA[plat + ':' + String(a.handle).toLowerCase()] || CA[plat + ':' + a.handle]; if (L) out = (out || []).concat(L); }); return out; };
     var totV = 0, totC = 0, totB = 0, flags = [];
     var rows = people.map(function (p) {
       var bad = 0;
@@ -694,7 +713,7 @@ function startTracker() {
     function cell(tr, p, plat, first) {
       var td = tr.insertCell(); td.className = 'cm' + (first ? ' sep' : '');
       var on = C && (C.platforms || []).indexOf(plat) >= 0;
-      var a = p.acc[plat];
+      var a = liveAcc(p, plat);
       if (!a || a.note || a.status === 'notfound') { td.textContent = '\u2014'; td.classList.add('none'); return; }
       if (!on) { td.textContent = 'not checked yet'; td.classList.add('none'); return; }
       var L = listFor(p, plat) || [];
@@ -708,7 +727,7 @@ function startTracker() {
     }
     function pinCell(tr, p) {
       var td = tr.insertCell(); td.className = 'pin sep';
-      var a = p.acc.youtube;
+      var a = liveAcc(p, 'youtube');
       if (!a || a.note || a.status === 'notfound') { td.textContent = '\u2014'; td.classList.add('none'); return; }
       var L = listFor(p, 'youtube') || [];
       if (!L.length) { td.textContent = C ? 'no Shorts' : '\u2014'; td.classList.add('none'); return; }
@@ -737,7 +756,7 @@ function startTracker() {
     var tb = document.getElementById('vrRows'), q = document.getElementById('vrq'); if (!tb) return;
     var V = D.viral || null, L = (V && V.list) || [];
     var PL = { tiktok: ['TikTok', 'var(--tt)'], instagram: ['Instagram', 'var(--ig)'], youtube: ['YouTube', 'var(--yt)'] };
-    var owner = {}; people.forEach(function (p) { P.forEach(function (x) { var a = p.acc[x[1]]; if (a && a.handle) owner[x[1] + ':' + String(a.handle).toLowerCase()] = p; }); });
+    var owner = {}; people.forEach(function (p) { P.forEach(function (x) { accs(p, x[1]).forEach(function (a) { if (a.handle) owner[x[1] + ':' + String(a.handle).toLowerCase()] = p; }); }); });
     var today = manilaDay(0), t = today.split('-');
     var rows = L.map(function (v) { var p = owner[v.p + ':' + String(v.h).toLowerCase()]; var d = v.d.split('-'); return { v: v, name: p ? p.name : '@' + v.h, ago: Math.round((Date.UTC(+t[0], +t[1] - 1, +t[2]) - Date.UTC(+d[0], +d[1] - 1, +d[2])) / 864e5) }; })
       .sort(function (a, b) { return b.v.v - a.v.v; });
@@ -832,14 +851,18 @@ function startTracker() {
     document.getElementById('postedWord').textContent = word;
     var rows = people.map(function (p) {
       var cells = P.map(function (x) {
-        var a = p.acc[x[1]];
+        var LL = accs(p, x[1]), rk = { yes: 5, no: 4, unk: 3, broken: 2, none: 1 }, bestC = { k: 'none' };
+        LL.forEach(function (a) { var c = oneCell(a, x); if (c.k === 'yes' && bestC.k === 'yes') { bestC = { k: 'yes', n: bestC.n + c.n, v: bestC.v + c.v }; } else if (rk[c.k] > rk[bestC.k]) bestC = c; });
+        return bestC;
+      });
+      function oneCell(a, x) {
         if (!a || a.note) return { k: 'none' };
         if (a.status === 'notfound') return { k: 'broken' };
         if (!a.days) return { k: 'unk' };
         if (x[1] === 'youtube' && a.daysFrom && day < a.daysFrom) return { k: 'unk' };
         var b = a.days[day];
         return b && b[1] > 0 ? { k: 'yes', n: b[1], v: b[0] } : { k: 'no' };
-      });
+      }
       var anyYes = cells.some(function (c) { return c.k === 'yes'; });
       var anyKnown = cells.some(function (c) { return c.k === 'yes' || c.k === 'no'; });
       return { name: p.name, cells: cells, overall: anyYes ? 'yes' : anyKnown ? 'no' : 'unk' };
