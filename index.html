@@ -339,6 +339,7 @@
       <div class="ph">
         <h2>Daily views <span class="g">· views gained each day</span></h2>
         <input id="dyq" type="search" placeholder="Find your name…" aria-label="Find your name" style="font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg)">
+        <select id="dyDay" aria-label="Pick a day" style="font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg)"></select>
         <span class="psum" id="dySum"></span>
       </div>
       <div class="lbstats" id="dyStats"></div>
@@ -348,7 +349,7 @@
           <tbody id="dyRows"></tbody>
         </table>
       </div>
-      <p class="foot">How many new views each person got each day (Manila time), across TikTok, Instagram and YouTube. It is worked out from the total views counted at the end of each day minus the day before. Hover a number to see it per platform. “—” means no new count was taken that day (views are counted when you ask Claude to update). Days only start showing from Dec 23, when daily counting began.</p>
+      <p class="foot">How many new views each person got each day (Manila time), split into TikTok, Instagram and YouTube. Pick a day from the list to see that day. It is worked out from the total views counted at the end of each day minus the day before. “—” means no new count was taken that day (views are counted when you ask Claude to update). Days only start showing from Dec 23, when daily counting began.</p>
     </div>
   </div>
 
@@ -621,41 +622,46 @@ function startTracker() {
     renderDaily(people);
   }
   function renderDaily(people) {
-    var tb = document.getElementById('dyRows'), th = document.getElementById('dyHead'), q = document.getElementById('dyq');
+    var tb = document.getElementById('dyRows'), th = document.getElementById('dyHead'), q = document.getElementById('dyq'), sel = document.getElementById('dyDay');
     if (!tb) return;
     var H = D.hist || {}, all = Object.keys(H).sort();
-    var days = all.slice(1).reverse().slice(0, 7);
+    var days = all.slice(1).reverse().slice(0, 14);
     var prevOf = function (d) { var i = all.indexOf(d); return i > 0 ? all[i - 1] : null; };
     var today = manilaDay(0), yest = manilaDay(1);
     var md = function (d) { var p = d.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
-    var lbl = function (d) { return d === today ? 'Today' : d === yest ? 'Yesterday' : md(d); };
-    function gain(p, d) {
-      var pd = prevOf(d), cur = H[d] || {}, old = (pd && H[pd]) || {}, tot = 0, any = false, parts = [];
-      P.forEach(function (x) { var g = 0, has = false; accs(p, x[1]).forEach(function (a) { if (!a.handle || a.status === 'notfound') return; var k = x[1] + ':' + String(a.handle).toLowerCase(); if (cur[k] != null && old[k] != null && cur[k] !== old[k]) { has = true; g += Math.max(0, cur[k] - old[k]); } }); if (has) { any = true; tot += g; parts.push(x[2] + ': +' + fmt(g)); } });
-      return any ? { v: tot, t: parts.join('\n') } : null;
+    var lbl = function (d) { return d === today ? 'Today (' + md(d) + ')' : d === yest ? 'Yesterday (' + md(d) + ')' : md(d); };
+    function gain(p, d, plat) {
+      var pd = prevOf(d), cur = H[d] || {}, old = (pd && H[pd]) || {}, g = 0, has = false;
+      accs(p, plat).forEach(function (a) { if (!a.handle || a.status === 'notfound') return; var k = plat + ':' + String(a.handle).toLowerCase(); if (cur[k] != null && old[k] != null && cur[k] !== old[k]) { has = true; g += Math.max(0, cur[k] - old[k]); } });
+      return has ? g : null;
     }
-    var rows = people.map(function (p) { var g = days.map(function (d) { return gain(p, d); }); return { p: p, g: g, first: g[0] ? g[0].v : -1 }; })
-      .sort(function (a, b) { return pinCmp(a.p.name, b.p.name) || b.first - a.first || a.p.name.localeCompare(b.p.name); });
+    var keep = sel.value;
+    sel.textContent = '';
+    days.forEach(function (d) { var o = document.createElement('option'); o.value = d; o.textContent = lbl(d); sel.appendChild(o); });
+    if (keep && days.indexOf(keep) >= 0) sel.value = keep;
     th.textContent = ''; var hr = th.insertRow();
-    ['#', 'Name'].concat(days.map(lbl)).forEach(function (t, i) { var c = document.createElement('th'); c.textContent = t; if (i > 1) c.className = 'num'; hr.appendChild(c); });
-    var dayTot = days.map(function (d, i) { return rows.reduce(function (s, r) { return s + (r.g[i] ? r.g[i].v : 0); }, 0); });
-    document.getElementById('dySum').textContent = days.length ? (lbl(days[0]) + ': +' + fmt(dayTot[0]) + ' views') : 'Not counted yet';
-    var st = document.getElementById('dyStats'); st.textContent = '';
-    days.slice(0, 3).forEach(function (d, i) { var c = document.createElement('div'); var v = document.createElement('b'); v.textContent = '+' + short(dayTot[i]); c.appendChild(v); c.appendChild(document.createTextNode(' ' + lbl(d))); st.appendChild(c); });
+    [['#'], ['Name'], ['TikTok', 'var(--tt)'], ['Instagram', 'var(--ig)'], ['YouTube', 'var(--yt)'], ['Total']].forEach(function (t, i) { var c = document.createElement('th'); if (t[1]) { var dt = document.createElement('span'); dt.className = 'dot'; dt.style.background = t[1]; c.appendChild(dt); } c.appendChild(document.createTextNode(t[0])); if (i > 1) c.className = 'num'; hr.appendChild(c); });
     function draw() {
-      var f = (q.value || '').trim().toLowerCase(); tb.textContent = ''; var i = 0;
-      if (!days.length) { var td0 = tb.insertRow().insertCell(); td0.colSpan = 3; td0.className = 'none'; td0.textContent = 'Daily counts start after the next views update.'; return; }
+      var day = sel.value, f = (q.value || '').trim().toLowerCase(); tb.textContent = ''; var i = 0;
+      var st = document.getElementById('dyStats'); st.textContent = '';
+      if (!day) { document.getElementById('dySum').textContent = 'Not counted yet'; var td0 = tb.insertRow().insertCell(); td0.colSpan = 6; td0.className = 'none'; td0.textContent = 'Daily counts start after the next views update.'; return; }
+      var rows = people.map(function (p) { var g = P.map(function (x) { return gain(p, day, x[1]); }); var any = g.some(function (v) { return v != null; }); var tot = g.reduce(function (s, v) { return s + (v || 0); }, 0); return { p: p, g: g, any: any, tot: any ? tot : -1 }; })
+        .sort(function (a, b) { return pinCmp(a.p.name, b.p.name) || b.tot - a.tot || a.p.name.localeCompare(b.p.name); });
+      var pt = P.map(function (x, j) { return rows.reduce(function (s, r) { return s + (r.g[j] || 0); }, 0); }), all3 = pt[0] + pt[1] + pt[2];
+      document.getElementById('dySum').textContent = lbl(day) + ': +' + fmt(all3) + ' views';
+      [['+' + short(all3), 'Total'], ['+' + short(pt[0]), 'TikTok'], ['+' + short(pt[1]), 'Instagram'], ['+' + short(pt[2]), 'YouTube']].forEach(function (z) { var c = document.createElement('div'); var v = document.createElement('b'); v.textContent = z[0]; c.appendChild(v); c.appendChild(document.createTextNode(' ' + z[1])); st.appendChild(c); });
       rows.forEach(function (r) {
         if (f && r.p.name.toLowerCase().indexOf(f) < 0) return;
         var pin = isPin(r.p.name); var tr = tb.insertRow(); if (pin) tr.classList.add('pinned'); else i++;
         tr.insertCell().textContent = pin ? '\u2605' : String(i);
         var n = tr.insertCell(); n.className = 'name'; n.textContent = r.p.name; if (pin) { var bd = document.createElement('span'); bd.className = 'offb'; bd.textContent = 'Official'; n.appendChild(bd); }
-        r.g.forEach(function (g) { var c = tr.insertCell(); c.className = 'num'; if (!g) { c.textContent = '\u2014'; c.classList.add('none'); c.title = 'No new count that day'; } else { c.textContent = '+' + fmt(g.v); c.title = g.t; if (g.v > 0) c.style.color = 'var(--ok)'; } });
+        r.g.forEach(function (v, j) { var c = tr.insertCell(); c.className = 'num' + (j === 0 ? ' sep' : ''); if (v == null) { c.textContent = '\u2014'; c.classList.add('none'); c.title = 'No new count that day'; } else { c.textContent = '+' + fmt(v); if (v > 0) c.style.color = 'var(--ok)'; } });
+        var t = tr.insertCell(); t.className = 'num tot'; t.textContent = r.any ? '+' + fmt(r.tot) : '\u2014'; if (!r.any) t.classList.add('none');
       });
       var tr2 = tb.insertRow(); tr2.style.fontWeight = '700'; tr2.insertCell(); tr2.insertCell().textContent = 'Everyone';
-      dayTot.forEach(function (v) { var c = tr2.insertCell(); c.className = 'num'; c.textContent = '+' + fmt(v); });
+      pt.concat([all3]).forEach(function (v, j) { var c = tr2.insertCell(); c.className = 'num' + (j === 0 ? ' sep' : ''); c.textContent = '+' + fmt(v); });
     }
-    q.oninput = draw; draw();
+    sel.onchange = draw; q.oninput = draw; draw();
   }
 
 
