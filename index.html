@@ -670,7 +670,7 @@ function startTracker() {
         var ago = mins < 1 ? 'just now' : mins < 60 ? mins + ' min ago' : mins < 1440 ? Math.round(mins / 60) + ' h ago' : Math.round(mins / 1440) + ' days ago';
         chk.appendChild(document.createTextNode('Comments last checked: '));
         var bb = document.createElement('b'); bb.textContent = cw.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' (' + ago + ')'; chk.appendChild(bb);
-        chk.appendChild(document.createTextNode(' \u00b7 re-checked every hour, so a deleted comment drops off within about an hour. Press \u21bb Refresh to load the newest check.'));
+        chk.appendChild(document.createTextNode(' \u00b7 re-checked when you ask Claude. Press \u21bb Refresh to load the newest check.'));
         if (mins > 120) { chk.style.color = 'var(--warnc)'; } else chk.style.color = '';
       }
     }
